@@ -11,7 +11,7 @@ class Auth{
   Future<void> signInWithEmailAndPassword(
     //come parametri metto required email e password
     {required String email, required String password}) async{
-    //senza bloccare la grafica await permette di stoppare l'esecuzione finchè firebase non risponde
+    //senza bloccare la grafica, await permette di stoppare l'esecuzione finchè firebase non risponde
     await _firebaseAuth.signInWithEmailAndPassword(email: email, password: password);
   }
   Future<void> createUserWithEmailAndPassword(

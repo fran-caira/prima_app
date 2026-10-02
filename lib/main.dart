@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:prima_app/screens/home_page.dart';
 import 'package:prima_app/screens/auth_page.dart';
 import 'package:prima_app/auth.dart';
 import 'package:firebase_core/firebase_core.dart';

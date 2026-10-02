@@ -1,17 +1,23 @@
 # prima_app
 
-A new Flutter project.
+Funzioni sviluppate (attualmente):
+    * login e registrazione:
+        - classe auth.dart che gestisce la logica di base richiamando firebase
+        - classe register_page che gestisce la registrazione 
+            > controlla che la mail inserita termini con "studenti.unical.it"
+            > controlla che la password abbia minimo 8 caratteri , tra cui una lettera, un numero e un simbolo 
+            > immagine profilo(con logica ancora da definire) per inserire un avatar e non una foto
+        - classe auth_page che gestisce l'autenticazione
+            > controlla che l'utente inserisca la mail corretta e sia effettivamente registrato
+            > controlla che la password sia corretta
+        - per motivi di debug, ad ogni restart effettua il logout
 
-## Getting Started
+    * navigation bar
+        - contiene i 5 pulsanti che dovrebbero formare l'app
+            > azioni:  per le notifiche
+            > home: home page
+            > mappa: per l'inserimento delle sessioni di studio 
+            > chat: per le chat private
+            > profilo: per l'account
+    
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
