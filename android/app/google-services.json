@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "394468289898",
+    "project_id": "prima-app-d4833",
+    "storage_bucket": "prima-app-d4833.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:394468289898:android:773ad23a653908bbf30913",
+        "android_client_info": {
+          "package_name": "com.example.prima_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBU1SIsneoR3D1w9ERRQYufrk9Wj0ucArI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
