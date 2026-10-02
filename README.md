@@ -19,5 +19,8 @@ Funzioni sviluppate (attualmente):
         - mappa: per l'inserimento delle sessioni di studio 
         - chat: per le chat private
         - profilo: per l'account
+
+Nella cartella assets/images:
+* immagini delle schermate dell'applicazione vista dal mio telefono
     
 
