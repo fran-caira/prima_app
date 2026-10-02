@@ -22,7 +22,7 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
 
   ];
 
-  // Le icone che corrispondono all'immagine fornita
+  // Le icone
   final List<IconData> _icons = [
     Icons.notifications_outlined,
     Icons.home_outlined,
@@ -42,24 +42,22 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
 
   @override
   Widget build(BuildContext context) {
-    // 2. MediaQuery (Dimensioni dello schermo)
+    //mediaquery(dimensioni dello schermo)
     final screenWidth = MediaQuery.of(context).size.width;
     final tabWidth = screenWidth / _icons.length;
     //lo scaffold implementa il layout standard di base di Material Design
     return Scaffold(
       backgroundColor: const Color.fromARGB(172, 76, 128, 212), 
-      // 3. Stack (Sovrapposizione dei Widget) permette di sovrapporre i widget
+      // lo stack permette di sovrapporre i widget
       body: Stack(
         children: [
           _pages[_selectedIndex],
-
-          // LA BARRA BIANCA INFERIORE
           //positioned serve a posizionare un widget in punti precisi
           Positioned(
             bottom: 0,
             left: 0,
             right: 0,
-            // 4. Container e BoxDecoration
+            //Container e BoxDecoration
             child: Container(
               height: 80,
               decoration: const BoxDecoration(
@@ -72,7 +70,7 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: List.generate(_icons.length, (index) {
-                  // 5. GestureDetector (Interattività) intercetta i tocchi dell'utente
+                  // GestureDetector intercetta i tocchi dell'utente
                   return GestureDetector(
                     //quando viene toccata una tab
                     onTap: () {
@@ -116,8 +114,7 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
             ),
           ),
 
-          // IL CERCHIO FLUTTUANTE ANIMATO (L'illusione ottica)
-          // 6. AnimatedPositioned
+          //cerchio animato
           AnimatedPositioned(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOutBack,
@@ -130,7 +127,6 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
-                // Questo bordo spesso blu crea l'illusione della "rientranza" nella barra bianca sottostante
                 border: Border.all(
                   color: const Color.fromARGB(172, 93, 155, 255),
                   width: 8,

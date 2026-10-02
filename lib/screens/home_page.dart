@@ -7,7 +7,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent, // Lascia trasparire lo sfondo della app
+      backgroundColor: Colors.transparent, 
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20.0),
@@ -23,7 +23,6 @@ class HomePage extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 16),
-              // Qui sotto potrai aggiungere card, liste o widget personalizzati
             ],
           ),
         ),
