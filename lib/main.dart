@@ -56,10 +56,10 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
     // 2. MediaQuery (Dimensioni dello schermo)
     final screenWidth = MediaQuery.of(context).size.width;
     final tabWidth = screenWidth / _icons.length;
-
+    //lo scaffold implementa il layout standard di base di Material Design
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 255, 208, 184), // Sfondo blu/viola come nell'immagine
-      // 3. Stack (Sovrapposizione dei Widget)
+      backgroundColor: const Color.fromARGB(172, 93, 155, 255), 
+      // 3. Stack (Sovrapposizione dei Widget) permette di sovrapporre i widget
       body: Stack(
         children: [
           // Qui andranno le varie schermate della tua app
@@ -71,6 +71,7 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
           ),
 
           // LA BARRA BIANCA INFERIORE
+          //positioned serve a posizionare un widget in punti precisi
           Positioned(
             bottom: 0,
             left: 0,
@@ -88,9 +89,11 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: List.generate(_icons.length, (index) {
-                  // 5. GestureDetector (Interattività)
+                  // 5. GestureDetector (Interattività) intercetta i tocchi dell'utente
                   return GestureDetector(
+                    //quando viene toccata una tab
                     onTap: () {
+                      //comunica a flutter quando lo stato cambia (ovvero quando cambio icona)
                       setState(() {
                         _selectedIndex = index;
                       });
@@ -146,13 +149,13 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
                 shape: BoxShape.circle,
                 // Questo bordo spesso blu crea l'illusione della "rientranza" nella barra bianca sottostante
                 border: Border.all(
-                  color: const Color.fromARGB(255, 255, 208, 184),
+                  color: const Color.fromARGB(172, 93, 155, 255),
                   width: 8,
                 ),
               ),
               child: Icon(
                 _icons[_selectedIndex],
-                color: const Color.fromARGB(255, 205, 163, 150),
+                color: const Color.fromARGB(172, 43, 96, 183),
                 size: 30,
               ),
             ),
