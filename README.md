@@ -11,6 +11,9 @@ Funzioni sviluppate (attualmente):
         - controlla che l'utente inserisca la mail corretta e sia effettivamente registrato
         - controlla che la password sia corretta
     - per motivi di debug, ad ogni restart effettua il logout
+    - classe profile_page che riguarda il profilo dell'utente e contiene:
+        - il nome utente (che per ora corrisponde al nome)
+        - dettagli accademici (dipartimento, corso di studi e anno di corso)
 
 * navigation bar
     - contiene i 5 pulsanti che dovrebbero formare l'app
