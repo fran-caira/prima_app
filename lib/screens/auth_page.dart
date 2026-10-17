@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:prima_app/screens/register_page.dart';
 import 'package:prima_app/auth.dart';
+import 'package:prima_app/widgets/custom_bottom_nav.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key});
@@ -29,12 +30,26 @@ class _AuthPageState extends State<AuthPage> {
     }
 
     try {
-      // chiama signIn di Auth, che se termina con successo reindirizza automaticamente alla home page
+      // 1. Esegue il login su Firebase Auth
       await Auth().signInWithEmailAndPassword(email: email, password: password);
       
+      // 2. Se va a buon fine e la pagina è attiva, reindirizza alla Home principale
+      if (mounted) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const CustomBottomNav()), // Sostituisci con la tua schermata principale/Home
+          (route) => false,
+        );
+      }
     } catch (e) {
       _showError("Errore di accesso: Credenziali errate o utente non registrato.");
     }
+  }
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   void _showError(String message) {

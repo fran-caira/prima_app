@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:prima_app/screens/home_page.dart';
+import 'package:prima_app/screens/profile_page.dart';
 // 1. StatefulWidget (Gestione dello Stato) può cambiare il suo aspetto visto il suo stato interno mutabile
 class CustomBottomNav extends StatefulWidget {
   const CustomBottomNav({super.key});
@@ -18,8 +19,7 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
     const HomePage(),
     const Center(child: Text('Schermata Mappa',style: TextStyle(color: Colors.white,fontSize: 24))),
     const Center(child: Text('Schermata Chat',style: TextStyle(color: Colors.white,fontSize: 24))),
-    const Center(child: Text('Schermata Profilo',style: TextStyle(color: Colors.white,fontSize: 24))),
-
+    const ProfilePage(),
   ];
 
   // Le icone

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:prima_app/auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:prima_app/screens/scelta_corso.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -12,6 +14,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _nomeutenteController=TextEditingController();
   
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
@@ -28,10 +31,12 @@ class _RegisterPageState extends State<RegisterPage> {
     return passwordRegex.hasMatch(password);
   }
 
+
   void _register() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
     final confirmPassword = _confirmPasswordController.text.trim();
+    final nomeutente =_nomeutenteController.text.trim();
 
     // 1. Controllo email universitaria
     if (!_isUniversityEmail(email)) {
@@ -50,17 +55,17 @@ class _RegisterPageState extends State<RegisterPage> {
       _showError("Le password non coincidono.");
       return;
     }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CorsoStudiPage(
+          email: email,
+          password: password,
+          nomeUtente: nomeutente,
+        ),
+      ),
+    );
 
-    try {
-      // fà la chiamata alla funzione createUser di Auth
-      await Auth().createUserWithEmailAndPassword(email: email, password: password);
-      //se è andata a buon fine, chiude la scheda di registrazione
-      if (mounted) {
-        Navigator.pop(context); 
-      }
-    } catch (e) {
-      _showError("Errore di registrazione: $e");
-    }
   }
 
   void _showError(String message) {
@@ -134,6 +139,25 @@ class _RegisterPageState extends State<RegisterPage> {
               ),
               const SizedBox(height: 30),
 
+              // Campo nome utente
+              const Text('Nome Utente', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _nomeutenteController,
+                keyboardType: TextInputType.text,
+                decoration: InputDecoration(
+                  hintText: 'Nome utente',
+                  hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+                  filled: true,
+                  fillColor: const Color(0xFFF8FAFC),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              
               // Campo Email Universitaria
               const Text('Indirizzo Email', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF334155))),
               const SizedBox(height: 8),
@@ -219,7 +243,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                   onPressed: _register,
                   child: const Text(
-                    'Registrati',
+                    'Procedi',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
                   ),
                 ),
