@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:prima_app/auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:prima_app/screens/scelta_corso.dart';
 
 class RegisterPage extends StatefulWidget {

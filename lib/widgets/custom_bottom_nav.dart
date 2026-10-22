@@ -1,37 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:prima_app/screens/chat_page.dart';
 import 'package:prima_app/screens/home_page.dart';
 import 'package:prima_app/screens/profile_page.dart';
-// 1. StatefulWidget (Gestione dello Stato) può cambiare il suo aspetto visto il suo stato interno mutabile
+import 'package:prima_app/screens/lista_utenti_page.dart';
+
 class CustomBottomNav extends StatefulWidget {
   const CustomBottomNav({super.key});
   
-  //crea la barra di navigazione
   @override
   State<CustomBottomNav> createState() => _CustomBottomNavState();
 }
 
 class _CustomBottomNavState extends State<CustomBottomNav> {
-  // Teniamo traccia di quale tab è attualmente selezionata
   int _selectedIndex = 0;
 
-  final List<Widget> _pages=[
-    const Center(child:Text('Schermata Azioni',style:TextStyle(color:Colors.white,fontSize:24))),
+  final List<Widget> _pages = [
+    const Center(child: Text('Schermata Azioni', style: TextStyle(color: Color(0xFF2D3748), fontSize: 24))),
     const HomePage(),
-    const Center(child: Text('Schermata Mappa',style: TextStyle(color: Colors.white,fontSize: 24))),
-    const Center(child: Text('Schermata Chat',style: TextStyle(color: Colors.white,fontSize: 24))),
+    const Center(child: Text('Schermata Mappa', style: TextStyle(color: Color(0xFF2D3748), fontSize: 24))),
+    const ListaUtentiPage(),
     const ProfilePage(),
   ];
 
-  // Le icone
   final List<IconData> _icons = [
     Icons.notifications_outlined,
     Icons.home_outlined,
     Icons.map_outlined,
-    Icons.chat_outlined,
-    Icons.person_outline,
+    Icons.chat_bubble_outline_rounded,
+    Icons.person_outline_rounded,
   ];
 
-  // Le etichette di testo sotto le icone
   final List<String> _labels = [
     "Azioni",
     "Home",
@@ -42,39 +40,41 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
 
   @override
   Widget build(BuildContext context) {
-    //mediaquery(dimensioni dello schermo)
     final screenWidth = MediaQuery.of(context).size.width;
     final tabWidth = screenWidth / _icons.length;
-    //lo scaffold implementa il layout standard di base di Material Design
+
     return Scaffold(
-      backgroundColor: const Color.fromARGB(172, 76, 128, 212), 
-      // lo stack permette di sovrapporre i widget
+      backgroundColor: const Color(0xFFF7F9FC), // Sfondo pastello coordinato
       body: Stack(
         children: [
           _pages[_selectedIndex],
-          //positioned serve a posizionare un widget in punti precisi
+          
+          // Barra inferiore bianca pulita con bordi arrotondati
           Positioned(
             bottom: 0,
             left: 0,
             right: 0,
-            //Container e BoxDecoration
             child: Container(
               height: 80,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(20),
-                  topRight: Radius.circular(20),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(24),
+                  topRight: Radius.circular(24),
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, -4),
+                  ),
+                ],
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: List.generate(_icons.length, (index) {
-                  // GestureDetector intercetta i tocchi dell'utente
                   return GestureDetector(
-                    //quando viene toccata una tab
                     onTap: () {
-                      //comunica a flutter quando lo stato cambia (ovvero quando cambio icona)
                       setState(() {
                         _selectedIndex = index;
                       });
@@ -84,20 +84,19 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          // Nascondiamo l'icona normale se è selezionata per evitare doppioni
                           Icon(
                             _icons[index],
                             color: _selectedIndex == index
                                 ? Colors.transparent
                                 : Colors.grey.shade400,
-                            size: 28,
+                            size: 26,
                           ),
                           const SizedBox(height: 4),
                           Text(
                             _labels[index],
                             style: TextStyle(
                               color: _selectedIndex == index
-                                  ? Colors.black
+                                  ? const Color(0xFF2D3748)
                                   : Colors.grey.shade400,
                               fontWeight: _selectedIndex == index
                                   ? FontWeight.bold
@@ -114,11 +113,10 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
             ),
           ),
 
-          //cerchio animato
+          // Cerchio animato fluttuante con i toni del bluette pastello
           AnimatedPositioned(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOutBack,
-            // Calcolo per posizionare il cerchio esattamente sopra il tab selezionato
             left: (_selectedIndex * tabWidth) + (tabWidth / 2) - 35,
             bottom: 45,
             child: Container(
@@ -128,13 +126,20 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
                 color: Colors.white,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color.fromARGB(172, 93, 155, 255),
-                  width: 8,
+                  color: const Color(0xFFE8F0FE), // Bordo in blu chiaro pastello
+                  width: 6,
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF5C6AC4).withOpacity(0.15),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: Icon(
                 _icons[_selectedIndex],
-                color: const Color.fromARGB(172, 43, 96, 183),
+                color: const Color(0xFF5C6AC4), // Icona in bluette pastello
                 size: 30,
               ),
             ),
