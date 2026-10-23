@@ -14,6 +14,9 @@ Funzioni sviluppate (attualmente):
     - classe profile_page che riguarda il profilo dell'utente e contiene:
         - il nome utente (che per ora corrisponde al nome)
         - dettagli accademici (dipartimento, corso di studi e anno di corso)
+    - classe lista_utenti_page che riguarda la selezione degli studenti con cui avviare una chat
+        - contiene le chat attive, gli studenti consigliati (dello stesso corso), altri studenti
+    - classe chat_page che gestisce le chat 
 
 * navigation bar
     - contiene i 5 pulsanti che dovrebbero formare l'app
