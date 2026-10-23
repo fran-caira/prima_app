@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:prima_app/screens/chat_page.dart';
 import 'package:prima_app/screens/home_page.dart';
 import 'package:prima_app/screens/profile_page.dart';
 import 'package:prima_app/screens/lista_utenti_page.dart';

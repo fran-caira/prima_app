@@ -12,17 +12,21 @@ class ListaUtentiPage extends StatefulWidget {
 }
 
 class _ListaUtentiPageState extends State<ListaUtentiPage> {
+  //gestione del testo nella barra di ricerca
   final TextEditingController _searchController = TextEditingController();
+  //focus sulla tastiera
   final FocusNode _searchFocusNode = FocusNode();
   String _searchQuery = '';
 
+  //per ripulire la memoria ed evitare perdite di risorse si usa dispose
   @override
   void dispose() {
     _searchController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
   }
-
+  
+  // verifico che ci sia un utente loggato e lo metto in currentUser
   @override
   Widget build(BuildContext context) {
     final User? currentUser = Auth().currentUser;
@@ -37,7 +41,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
       backgroundColor: const Color(0xFFF7F9FC), // Sfondo pastello chiarissimo
       appBar: AppBar(
         title: const Text(
-          'Chat Studenti',
+          'Chat',
           style: TextStyle(
             color: Color(0xFF2D3748),
             fontWeight: FontWeight.bold,
@@ -49,6 +53,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
         centerTitle: true,
       ),
       body: FutureBuilder<DocumentSnapshot>(
+        //leggo da firebase i dati che mi servono dell'utente corrente 
         future: FirebaseFirestore.instance.collection('Utenti').doc(currentUser.uid).get(),
         builder: (context, userSnapshot) {
           if (userSnapshot.connectionState == ConnectionState.waiting) {
@@ -58,10 +63,11 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
           if (!userSnapshot.hasData || !userSnapshot.data!.exists) {
             return const Center(child: Text('Impossibile caricare il profilo utente.'));
           }
-
+          //prendo il corso di studi per suggerire account dello stesso corso 
           final userData = userSnapshot.data!.data() as Map<String, dynamic>;
           final String mioCorsoStudi = userData['corsoStudi'] ?? '';
-
+          
+          //stream di tutti gli utenti registrati per la sezione "altri studenti"
           return StreamBuilder<QuerySnapshot>(
             stream: FirebaseFirestore.instance.collection('Utenti').snapshots(),
             builder: (context, snapshot) {
@@ -70,7 +76,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
               }
 
               final allDocs = snapshot.data?.docs ?? [];
-
+              //stream delle chat attive
               return StreamBuilder<QuerySnapshot>(
                 stream: FirebaseFirestore.instance
                     .collection('ChatRooms')
@@ -88,7 +94,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
                     }
                   }
 
-                  // Logica di ricerca attiva
+                  // ricerca utenti per nomeutente o corso di studi 
                   if (_searchQuery.isNotEmpty) {
                     final filteredDocs = allDocs.where((doc) {
                       if (doc.id == currentUser.uid) return false;
@@ -101,7 +107,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
 
                     return Column(
                       children: [
-                        _buildPastelSearchBar(),
+                        _buildSearchBar(),
                         Expanded(
                           child: filteredDocs.isEmpty
                               ? const Center(child: Text('Nessuno studente trovato.', style: TextStyle(color: Colors.grey)))
@@ -113,7 +119,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
                                     final data = doc.data() as Map<String, dynamic>;
                                     final String corso = data['corsoStudi'] ?? '';
                                     final bool isRecommended = corso == mioCorsoStudi && mioCorsoStudi.isNotEmpty;
-                                    return _buildPastelUserCard(context, doc, currentUser.uid, isRecommended: isRecommended);
+                                    return _buildUserCard(context, doc, currentUser.uid, isRecommended: isRecommended);
                                   },
                                 ),
                         ),
@@ -121,7 +127,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
                     );
                   }
 
-                  // Smistamento logico invariato
+                  // gli utenti vengono divisi in tre categorie
                   List<DocumentSnapshot> chatAttive = [];
                   List<DocumentSnapshot> consigliati = [];
                   List<DocumentSnapshot> altriUtenti = [];
@@ -141,32 +147,32 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
 
                   return Column(
                     children: [
-                      _buildPastelSearchBar(),
+                      _buildSearchBar(),
                       Expanded(
                         child: ListView(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           children: [
                             // 1. Chat Attive
                             if (chatAttive.isNotEmpty) ...[
-                              _buildPastelSectionHeader('Chat Attive', const Color(0xFF4A7C59)),
+                              _buildSectionHeader('Chat', const Color(0xFF4A7C59)),
                               const SizedBox(height: 8),
-                              ...chatAttive.map((doc) => _buildPastelActiveChatCard(context, doc, currentUser.uid)),
+                              ...chatAttive.map((doc) => _buildActiveChatCard(context, doc, currentUser.uid)),
                               const SizedBox(height: 20),
                             ],
 
                             // 2. Consigliati
                             if (consigliati.isNotEmpty) ...[
-                              _buildPastelSectionHeader('Consigliati per te', const Color(0xFF764BA2)),
+                              _buildSectionHeader('Consigliati per te', const Color(0xFF764BA2)),
                               const SizedBox(height: 8),
-                              ...consigliati.map((doc) => _buildPastelUserCard(context, doc, currentUser.uid, isRecommended: true)),
+                              ...consigliati.map((doc) => _buildUserCard(context, doc, currentUser.uid, isRecommended: true)),
                               const SizedBox(height: 20),
                             ],
 
                             // 3. Altri Studenti
                             if (altriUtenti.isNotEmpty) ...[
-                              _buildPastelSectionHeader('Altri Studenti', const Color(0xFF5C6AC4)),
+                              _buildSectionHeader('Altri Studenti', const Color(0xFF5C6AC4)),
                               const SizedBox(height: 8),
-                              ...altriUtenti.map((doc) => _buildPastelUserCard(context, doc, currentUser.uid)),
+                              ...altriUtenti.map((doc) => _buildUserCard(context, doc, currentUser.uid)),
                             ],
                           ],
                         ),
@@ -182,9 +188,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
     );
   }
 
-  // --- Widget Grafici in Toni Pastello ---
-
-  Widget _buildPastelSearchBar() {
+  Widget _buildSearchBar() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: Container(
@@ -231,7 +235,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
     );
   }
 
-  Widget _buildPastelSectionHeader(String title, Color color) {
+  Widget _buildSectionHeader(String title, Color color) {
     return Text(
       title,
       style: TextStyle(
@@ -243,7 +247,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
     );
   }
 
-  Widget _buildPastelActiveChatCard(BuildContext context, DocumentSnapshot doc, String currentUserId) {
+  Widget _buildActiveChatCard(BuildContext context, DocumentSnapshot doc, String currentUserId) {
     final utenteData = doc.data() as Map<String, dynamic>;
     final String receiverId = doc.id;
     final String nomeUtente = utenteData['nomeUtente'] ?? 'Studente';
@@ -282,7 +286,6 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(18),
-            // Riquadro verde pastello delicato solo se ci sono messaggi non letti ricevuti
             border: hasUnread
                 ? Border.all(color: const Color(0xFFA8E6CF), width: 1.5)
                 : Border.all(color: Colors.transparent),
@@ -303,7 +306,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
                 radius: 24,
                 backgroundColor: hasUnread ? const Color(0xFFDCEDC1) : const Color(0xFFE8F0FE), // Verde o blu pastello chiaro
                 child: Icon(
-                  hasUnread ? Icons.chat_bubble_rounded : Icons.person,
+                  hasUnread ? Icons.chat_sharp: Icons.chat_outlined,
                   color: hasUnread ? const Color(0xFF388E3C) : const Color(0xFF5C6AC4),
                   size: 22,
                 ),
@@ -357,7 +360,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
     );
   }
 
-  Widget _buildPastelUserCard(BuildContext context, DocumentSnapshot doc, String currentUserId, {bool isRecommended = false}) {
+  Widget _buildUserCard(BuildContext context, DocumentSnapshot doc, String currentUserId, {bool isRecommended = false}) {
     final utenteData = doc.data() as Map<String, dynamic>;
     final String uidUtente = doc.id;
     final String nomeUtente = utenteData['nomeUtente'] ?? 'Studente';

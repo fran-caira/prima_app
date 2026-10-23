@@ -12,7 +12,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController = TextEditingController();
-  final TextEditingController _nomeutenteController=TextEditingController();
+  final TextEditingController _nomeutenteController = TextEditingController();
   
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
@@ -29,12 +29,11 @@ class _RegisterPageState extends State<RegisterPage> {
     return passwordRegex.hasMatch(password);
   }
 
-
   void _register() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
     final confirmPassword = _confirmPasswordController.text.trim();
-    final nomeutente =_nomeutenteController.text.trim();
+    final nomeutente = _nomeutenteController.text.trim();
 
     // 1. Controllo email universitaria
     if (!_isUniversityEmail(email)) {
@@ -63,7 +62,6 @@ class _RegisterPageState extends State<RegisterPage> {
         ),
       ),
     );
-
   }
 
   void _showError(String message) {
@@ -78,30 +76,40 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF7F9FC), // Sfondo pastello coordinato
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        title: const Text(
+          'Crea Account',
+          style: TextStyle(
+            color: Color(0xFF2D3748),
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+          ),
+        ),
+        backgroundColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
+        centerTitle: true,
+        iconTheme: const IconThemeData(color: Color(0xFF2D3748)),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const Text(
                 'Crea il tuo Account',
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: 26,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E293B),
+                  color: Color(0xFF2D3748),
                 ),
               ),
-              const SizedBox(height: 8),
-              const Text(
+              const SizedBox(height: 6),
+              Text(
                 'Registrati con la tua mail universitaria!',
-                style: TextStyle(fontSize: 14, color: Colors.grey),
+                style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
               ),
               const SizedBox(height: 24),
 
@@ -110,22 +118,24 @@ class _RegisterPageState extends State<RegisterPage> {
                 child: Stack(
                   children: [
                     const CircleAvatar(
-                      radius: 50,
-                      backgroundColor: Color(0xFFE2E8F0),
-                      child: Icon(Icons.person, size: 50, color: Color(0xFF64748B)),
+                      radius: 48,
+                      backgroundColor: Color(0xFFE8F0FE),
+                      child: Icon(Icons.person, size: 48, color: Color(0xFF5C6AC4)),
                     ),
                     Positioned(
                       bottom: 0,
                       right: 0,
                       child: Container(
-                        height: 35,
-                        width: 35,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF3B82F6),
+                        height: 36,
+                        width: 36,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF5C6AC4),
                           shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
                         ),
                         child: IconButton(
-                          icon: const Icon(Icons.camera_alt, size: 18, color: Colors.white),
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(Icons.camera_alt, size: 16, color: Colors.white),
                           onPressed: () {
                             // implementazione della logica del futuro avatar
                           },
@@ -135,115 +145,156 @@ class _RegisterPageState extends State<RegisterPage> {
                   ],
                 ),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 28),
 
-              // Campo nome utente
-              const Text('Nome Utente', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF334155))),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _nomeutenteController,
-                keyboardType: TextInputType.text,
-                decoration: InputDecoration(
-                  hintText: 'Nome utente',
-                  hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-                  filled: true,
-                  fillColor: const Color(0xFFF8FAFC),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              
-              // Campo Email Universitaria
-              const Text('Indirizzo Email', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF334155))),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(
-                  hintText: 'codicefiscale@studenti.unical.it',
-                  hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-                  filled: true,
-                  fillColor: const Color(0xFFF8FAFC),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Campo Password
-              const Text('Password', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF334155))),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _passwordController,
-                obscureText: _obscurePassword,
-                decoration: InputDecoration(
-                  hintText: 'Crea password',
-                  hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-                  filled: true,
-                  fillColor: const Color(0xFFF8FAFC),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                  suffixIcon: IconButton(
-                    icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility, color: Colors.grey),
-                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
-              // Avviso sui requisiti della password richiesti
-              const Text(
-                'Min. 8 caratteri, tra cui: \n * una lettera, \n * un numero, \n * un simbolo.',
-                style: TextStyle(fontSize: 11, color: Colors.grey),
-              ),
-              const SizedBox(height: 16),
-
-              // Campo Conferma Password
-              const Text('Conferma Password', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF334155))),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _confirmPasswordController,
-                obscureText: _obscureConfirmPassword,
-                decoration: InputDecoration(
-                  hintText: 'Ripeti password',
-                  hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-                  filled: true,
-                  fillColor: const Color(0xFFF8FAFC),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                  suffixIcon: IconButton(
-                    icon: Icon(_obscureConfirmPassword ? Icons.visibility_off : Icons.visibility, color: Colors.grey),
-                    onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 30),
-
-              // Pulsante di Registrazione (Stile blu pieno come nella referenza)
-              SizedBox(
+              // Form Container Card
+              Container(
                 width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3B82F6),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.03),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
                     ),
-                    elevation: 0,
-                  ),
-                  onPressed: _register,
-                  child: const Text(
-                    'Procedi',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
-                  ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Campo nome utente
+                    const Text('Nome Utente', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13)),
+                    const SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: TextField(
+                        controller: _nomeutenteController,
+                        keyboardType: TextInputType.text,
+                        decoration: InputDecoration(
+                          hintText: 'Nome utente',
+                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          prefixIcon: Icon(Icons.person_outline_rounded, color: Colors.grey.shade400, size: 20),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    
+                    // Campo Email Universitaria
+                    const Text('Indirizzo Email', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13)),
+                    const SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: TextField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: InputDecoration(
+                          hintText: 'codicefiscale@studenti.unical.it',
+                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          prefixIcon: Icon(Icons.email_outlined, color: Colors.grey.shade400, size: 20),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Campo Password
+                    const Text('Password', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13)),
+                    const SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: TextField(
+                        controller: _passwordController,
+                        obscureText: _obscurePassword,
+                        decoration: InputDecoration(
+                          hintText: 'Crea password',
+                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          prefixIcon: Icon(Icons.lock_outline_rounded, color: Colors.grey.shade400, size: 20),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                              color: Colors.grey.shade400,
+                              size: 20,
+                            ),
+                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    // Avviso sui requisiti della password richiesti
+                    Text(
+                      'Min. 8 caratteri, tra cui: \n • una lettera, \n • un numero, \n • un simbolo.',
+                      style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Campo Conferma Password
+                    const Text('Conferma Password', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13)),
+                    const SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: TextField(
+                        controller: _confirmPasswordController,
+                        obscureText: _obscureConfirmPassword,
+                        decoration: InputDecoration(
+                          hintText: 'Ripeti password',
+                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          prefixIcon: Icon(Icons.lock_outline_rounded, color: Colors.grey.shade400, size: 20),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _obscureConfirmPassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                              color: Colors.grey.shade400,
+                              size: 20,
+                            ),
+                            onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+
+                    // Pulsante di Registrazione
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF5C6AC4),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          elevation: 0,
+                        ),
+                        onPressed: _register,
+                        child: const Text(
+                          'Procedi',
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

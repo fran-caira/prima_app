@@ -13,7 +13,7 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   final Color _primaryColor = const Color(0xFF5C6AC4);
-
+  //recupero le informazioni dell'utente
   Future<DocumentSnapshot> _getUserFuture() {
     final User? currentUser = Auth().currentUser;
     if (currentUser != null) {
@@ -25,6 +25,7 @@ class _ProfilePageState extends State<ProfilePage> {
     throw Exception("Nessun utente loggato");
   }
 
+  //controllo che l'utente sia effettivamente loggato 
   @override
   Widget build(BuildContext context) {
     final User? currentUser = Auth().currentUser;
@@ -41,7 +42,7 @@ class _ProfilePageState extends State<ProfilePage> {
       backgroundColor: backgroundColor,
       appBar: AppBar(
         title: const Text(
-          'Profilo Studente',
+          'Profilo',
           style: TextStyle(
             color: Color(0xFF2D3748),
             fontWeight: FontWeight.bold,
@@ -65,7 +66,7 @@ class _ProfilePageState extends State<ProfilePage> {
               child: Text("Impossibile caricare i dati del profilo.", style: TextStyle(color: Colors.grey)),
             );
           }
-
+          //creazione delle variabili utili 
           final userData = snapshot.data!.data() as Map<String, dynamic>;
           
           final dynamic rawIdProg = userData['id_progressivo'] ?? 0;
@@ -77,8 +78,8 @@ class _ProfilePageState extends State<ProfilePage> {
           final String annoCorso = userData['annoCorso'] ?? 'Non specificato';
 
           return SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(), // Sblocca lo scorrimento fluido
-            padding: const EdgeInsets.fromLTRB(24.0, 24.0, 24.0, 100.0), // Spazio extra in basso per evitare tagli
+            physics: const AlwaysScrollableScrollPhysics(), 
+            padding: const EdgeInsets.fromLTRB(24.0, 24.0, 24.0, 100.0), 
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -89,22 +90,6 @@ class _ProfilePageState extends State<ProfilePage> {
                         radius: 48,
                         backgroundColor: containerBg,
                         child: Icon(Icons.person, size: 48, color: _primaryColor),
-                      ),
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: _primaryColor,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.white, width: 2),
-                          ),
-                          child: Text(
-                            '#$idProgressivo',
-                            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-                          ),
-                        ),
                       ),
                     ],
                   ),
@@ -182,9 +167,9 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                       ),
                       const Divider(height: 24),
-                      _buildInfoRow(Icons.lightbulb_outline_rounded, 'Preferenza', 'Sessioni serali & Lavoro in team', containerBg),
+                      _buildInfoRow(Icons.timelapse_sharp, 'Preferenza', 'Sessioni serali', containerBg),
                       const SizedBox(height: 16),
-                      _buildInfoRow(Icons.devices_rounded, 'Setup / Tool', 'VS Code • Flutter • Git', containerBg),
+                      _buildInfoRow(Icons.desk_outlined, 'Ambiente', 'Silezioso', containerBg),
                     ],
                   ),
                 ),

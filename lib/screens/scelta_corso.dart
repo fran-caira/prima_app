@@ -39,7 +39,7 @@ class _CorsoStudiPageState extends State<CorsoStudiPage> {
     }
 
     try {
-      // 1. Esegue la registrazione su Firebase Auth
+      //Esegue la registrazione su Firebase Auth
       await Auth().createUserWithEmailAndPassword(
         email: widget.email, 
         password: widget.password,
@@ -50,8 +50,7 @@ class _CorsoStudiPageState extends State<CorsoStudiPage> {
       if (user != null) {
         String uid = user.uid;
 
-        
-        // 2. Salva il NOME del dipartimento su Firestore nella raccolta Utenti
+        // salva le info dell'utente in Utenti
         await FirebaseFirestore.instance.collection('Utenti').doc(uid).set({
           'nomeUtente' : widget.nomeUtente,
           'email': widget.email,
@@ -62,7 +61,7 @@ class _CorsoStudiPageState extends State<CorsoStudiPage> {
           'createdAt': Timestamp.now(),
         });
 
-        // 3. Reindirizza alla Home
+        // va alla home
         if (mounted) {
           Navigator.pushAndRemoveUntil(
             context,
@@ -84,203 +83,251 @@ class _CorsoStudiPageState extends State<CorsoStudiPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF7F9FC), // Sfondo pastello coordinato
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        title: const Text(
+          'Profilo',
+          style: TextStyle(
+            color: Color(0xFF2D3748),
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+          ),
+        ),
+        backgroundColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
+        centerTitle: true,
+        iconTheme: const IconThemeData(color: Color(0xFF2D3748)),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
                 'Il tuo profilo',
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: 26,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E293B),
+                  color: Color(0xFF2D3748),
                 ),
               ),
-              const SizedBox(height: 8),
-              const Text(
-                'Seleziona il tuo dipartimento, corso e anno accademico.',
-                style: TextStyle(fontSize: 14, color: Colors.grey),
+              const SizedBox(height: 6),
+              Text(
+                'Inserisci le tue info accademiche',
+                style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
               ),
-              const SizedBox(height: 35),
+              const SizedBox(height: 30),
 
-              // 1. SELETTORE DIPARTIMENTO
-              const Text('Dipartimento', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF334155))),
-              const SizedBox(height: 8),
+              // Form Container Card
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                width: double.infinity,
+                padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.03),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-                child: StreamBuilder<QuerySnapshot>(
-                  stream: FirebaseFirestore.instance.collection('Dipartimenti').snapshots(),
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Padding(
-                        padding: EdgeInsets.all(14.0),
-                        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                      );
-                    }
-
-                    if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                      return const Padding(
-                        padding: EdgeInsets.all(14.0),
-                        child: Text('Nessun dipartimento trovato', style: TextStyle(color: Colors.grey, fontSize: 14)),
-                      );
-                    }
-
-                    final dipartimentiDocs = snapshot.data!.docs;
-
-                    return DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: _selectedDipartimentoId,
-                        hint: const Text('Seleziona dipartimento...', style: TextStyle(color: Colors.grey, fontSize: 14)),
-                        isExpanded: true,
-                        items: dipartimentiDocs.map((doc) {
-                          final data = doc.data() as Map<String, dynamic>;
-                          final idDipartimento = doc.id;
-                          final nomeDipartimento = data['nome'] ?? 'Senza nome';
-
-                          return DropdownMenuItem<String>(
-                            value: idDipartimento,
-                            child: Text(nomeDipartimento, style: const TextStyle(fontSize: 14, color: Color(0xFF1E293B))),
-                          );
-                        }).toList(),
-                        onChanged: (String? newValue) {
-                          setState(() {
-                            _selectedDipartimentoId = newValue;
-                            _selectedCorso = null; // Resetta il corso se cambia dipartimento
-
-                            // Trova e memorizza anche il nome testuale corrispondente all'ID scelto
-                            final selectedDoc = dipartimentiDocs.firstWhere((doc) => doc.id == newValue);
-                            final data = selectedDoc.data() as Map<String, dynamic>;
-                            _nomeDipartimento = data['nome'];
-                          });
-                        },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. SELETTORE DIPARTIMENTO
+                    const Text('Dipartimento', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13)),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // 2. SELETTORE CORSO DI STUDI (Filtrato)
-              const Text('Corso di Studi', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF334155))),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: _selectedDipartimentoId == null
-                    ? const Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: Text('Prima seleziona un dipartimento', style: TextStyle(color: Colors.grey, fontSize: 14)),
-                      )
-                    : StreamBuilder<QuerySnapshot>(
-                        stream: FirebaseFirestore.instance
-                            .collection('Corsi')
-                            .where('dipartimentoId', isEqualTo: _selectedDipartimentoId)
-                            .snapshots(),
+                      child: StreamBuilder<QuerySnapshot>(
+                        stream: FirebaseFirestore.instance.collection('Dipartimenti').snapshots(),
                         builder: (context, snapshot) {
                           if (snapshot.connectionState == ConnectionState.waiting) {
                             return const Padding(
                               padding: EdgeInsets.all(14.0),
-                              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                              child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF5C6AC4))),
                             );
                           }
 
                           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
                             return const Padding(
-                              padding: EdgeInsets.all(16.0),
-                              child: Text('Nessun corso disponibile per questo dipartimento', style: TextStyle(color: Colors.grey, fontSize: 14)),
+                              padding: EdgeInsets.all(14.0),
+                              child: Text('Nessun dipartimento trovato', style: TextStyle(color: Colors.grey, fontSize: 13)),
                             );
                           }
 
-                          final corsiDocs = snapshot.data!.docs;
+                          final dipartimentiDocs = snapshot.data!.docs;
 
                           return DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
-                              value: _selectedCorso,
-                              hint: const Text('Seleziona corso...', style: TextStyle(color: Colors.grey, fontSize: 14)),
+                              value: _selectedDipartimentoId,
+                              hint: Text('Seleziona dipartimento...', style: TextStyle(color: Colors.grey.shade400, fontSize: 13)),
                               isExpanded: true,
-                              items: corsiDocs.map((doc) {
+                              dropdownColor: Colors.white, 
+                              borderRadius: BorderRadius.circular(16), 
+                              icon: Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey.shade400),
+                              items: dipartimentiDocs.map((doc) {
                                 final data = doc.data() as Map<String, dynamic>;
-                                final nomeCorso = data['nome'] ?? 'Corso';
+                                final idDipartimento = doc.id;
+                                final nomeDipartimento = data['nome'] ?? 'Senza nome';
 
                                 return DropdownMenuItem<String>(
-                                  value: nomeCorso,
-                                  child: Text(nomeCorso, style: const TextStyle(fontSize: 14, color: Color(0xFF1E293B))),
+                                  value: idDipartimento,
+                                  child: Text(
+                                    nomeDipartimento,
+                                    style: const TextStyle(fontSize: 13, color: Color(0xFF2D3748)),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 );
                               }).toList(),
                               onChanged: (String? newValue) {
                                 setState(() {
-                                  _selectedCorso = newValue;
+                                  _selectedDipartimentoId = newValue;
+                                  _selectedCorso = null; 
+
+                                  // Trova e memorizza anche il nome testuale corrispondente all'ID scelto
+                                  final selectedDoc = dipartimentiDocs.firstWhere((doc) => doc.id == newValue);
+                                  final data = selectedDoc.data() as Map<String, dynamic>;
+                                  _nomeDipartimento = data['nome'];
                                 });
                               },
                             ),
                           );
                         },
                       ),
-              ),
-              const SizedBox(height: 24),
-
-              // 3. SELETTORE ANNO DI CORSO
-              const Text('Anno di Corso', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF334155))),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _selectedAnno,
-                    hint: const Text('Seleziona anno...', style: TextStyle(color: Colors.grey, fontSize: 14)),
-                    isExpanded: true,
-                    items: _anniCorso.map((String anno) {
-                      return DropdownMenuItem<String>(
-                        value: anno,
-                        child: Text(anno, style: const TextStyle(fontSize: 14, color: Color(0xFF1E293B))),
-                      );
-                    }).toList(),
-                    onChanged: (String? newValue) {
-                      setState(() {
-                        _selectedAnno = newValue;
-                      });
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 40),
-
-              // Pulsante di conferma
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3B82F6),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
                     ),
-                    elevation: 0,
-                  ),
-                  onPressed: _completaRegistrazione,
-                  child: const Text(
-                    'Completa Registrazione',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
-                  ),
+                    const SizedBox(height: 20),
+
+                    // selettore del corso di studi 
+                    const Text('Corso di Studi', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13)),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: _selectedDipartimentoId == null
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 16.0),
+                              child: Text('Prima seleziona un dipartimento', style: TextStyle(color: Colors.grey.shade400, fontSize: 13)),
+                            )
+                          : StreamBuilder<QuerySnapshot>(
+                              stream: FirebaseFirestore.instance
+                                  .collection('Corsi')
+                                  .where('dipartimentoId', isEqualTo: _selectedDipartimentoId)
+                                  .snapshots(),
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState == ConnectionState.waiting) {
+                                  return const Padding(
+                                    padding: EdgeInsets.all(14.0),
+                                    child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF5C6AC4))),
+                                  );
+                                }
+
+                                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 16.0),
+                                    child: Text('Nessun corso disponibile per questo dipartimento', style: TextStyle(color: Colors.grey.shade400, fontSize: 13)),
+                                  );
+                                }
+
+                                final corsiDocs = snapshot.data!.docs;
+
+                                return DropdownButtonHideUnderline(
+                                  child: DropdownButton<String>(
+                                    value: _selectedCorso,
+                                    hint: Text('Seleziona corso...', style: TextStyle(color: Colors.grey.shade400, fontSize: 13)),
+                                    isExpanded: true,
+                                    dropdownColor: Colors.white,
+                                    borderRadius: BorderRadius.circular(16),
+                                    icon: Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey.shade400),
+                                    items: corsiDocs.map((doc) {
+                                      final data = doc.data() as Map<String, dynamic>;
+                                      final nomeCorso = data['nome'] ?? 'Corso';
+
+                                      return DropdownMenuItem<String>(
+                                        value: nomeCorso,
+                                        child: Text(
+                                          nomeCorso,
+                                          style: const TextStyle(fontSize: 13, color: Color(0xFF2D3748)),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      );
+                                    }).toList(),
+                                    onChanged: (String? newValue) {
+                                      setState(() {
+                                        _selectedCorso = newValue;
+                                      });
+                                    },
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // selettore anno di corso 
+                    const Text('Anno di Corso', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13)),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: _selectedAnno,
+                          hint: Text('Seleziona anno...', style: TextStyle(color: Colors.grey.shade400, fontSize: 13)),
+                          isExpanded: true,
+                          dropdownColor: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          icon: Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey.shade400),
+                          items: _anniCorso.map((String anno) {
+                            return DropdownMenuItem<String>(
+                              value: anno,
+                              child: Text(anno, style: const TextStyle(fontSize: 13, color: Color(0xFF2D3748))),
+                            );
+                          }).toList(),
+                          onChanged: (String? newValue) {
+                            setState(() {
+                              _selectedAnno = newValue;
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+
+                    // Pulsante di conferma
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF5C6AC4),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          elevation: 0,
+                        ),
+                        onPressed: _completaRegistrazione,
+                        child: const Text(
+                          'Completa Registrazione',
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

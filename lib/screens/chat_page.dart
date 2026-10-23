@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 
 class ChatPage extends StatefulWidget {
+  //prende il receiver id e name
   final String receiverId;
   final String receiverName;
 
@@ -24,12 +25,13 @@ class _ChatPageState extends State<ChatPage> {
   final User? currentUser = Auth().currentUser;
   final ImagePicker _picker = ImagePicker();
 
+  //segna come letto appena apro la chat
   @override
   void initState() {
     super.initState();
     _markMessagesAsRead();
   }
-
+  //l'id della chat sarà currentid_receiverid
   String _getChatRoomId() {
     final String currentId = currentUser!.uid;
     List<String> ids = [currentId, widget.receiverId];
@@ -41,6 +43,7 @@ class _ChatPageState extends State<ChatPage> {
     if (currentUser == null) return;
     final String chatRoomId = _getChatRoomId();
 
+    //i messaggi non letti (in false) passano a true 
     final unreadMessagesQuery = await FirebaseFirestore.instance
         .collection('ChatRooms')
         .doc(chatRoomId)
@@ -63,6 +66,7 @@ class _ChatPageState extends State<ChatPage> {
     final String chatRoomId = _getChatRoomId();
     final Timestamp timestamp = Timestamp.now();
 
+    //aggiorna il last message che si vedrà come anteprima della chat 
     await FirebaseFirestore.instance
         .collection('ChatRooms')
         .doc(chatRoomId)
@@ -88,25 +92,23 @@ class _ChatPageState extends State<ChatPage> {
         .add(newMessage);
   }
 
-  // 1. Funzione nativa per selezionare una foto dalla galleria (o fotocamera)
+  // selettore di foto
   void _pickAndSendPhoto() async {
     final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
     
     if (image != null) {
-      // Qui potrai gestire il caricamento su Firebase Storage e l'invio del messaggio immagine
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Foto selezionata: ${image.name}')),
       );
     }
   }
 
-  // 2. Funzione nativa per aprire il File Manager del dispositivo
+  //selettore file
   void _pickAndSendFile() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles();
 
     if (result != null && result.files.single.path != null) {
       String fileName = result.files.single.name;
-      // Qui potrai gestire il caricamento del file su Firebase Storage
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('File selezionato: $fileName')),
       );
@@ -114,7 +116,7 @@ class _ChatPageState extends State<ChatPage> {
   }
 
   
-
+  //creazione dell'interfaccia
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -178,7 +180,7 @@ class _ChatPageState extends State<ChatPage> {
                       timeString = "${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}";
                     }
 
-                    return _buildModernBubble(
+                    return _buildBubble(
                       message: data['message'] ?? data['messaggio'] ?? '',
                       isMe: isMe,
                       time: timeString,
@@ -193,8 +195,8 @@ class _ChatPageState extends State<ChatPage> {
       ),
     );
   }
-
-  Widget _buildModernBubble({required String message, required bool isMe, required String time}) {
+  //widget per i messaggi
+  Widget _buildBubble({required String message, required bool isMe, required String time}) {
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -243,7 +245,7 @@ class _ChatPageState extends State<ChatPage> {
       ),
     );
   }
-
+  //widget per l'inserimento di messaggi
   Widget _buildRichMessageInput() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

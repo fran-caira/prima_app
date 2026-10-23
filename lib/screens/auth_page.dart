@@ -15,34 +15,34 @@ class _AuthPageState extends State<AuthPage> {
   final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
-  // controllo mail universitaria che finisca con studenti.unical.it
+  // Controllo mail universitaria che finisca con studenti.unical.it
   bool _isUniversityEmail(String email) {
     return email.endsWith('@studenti.unical.it');
   }
+
   void _showError(String message) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(22),
           ),
           backgroundColor: Colors.white,
-          contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 10),
+          contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Icona di attenzione stilizzata
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.red.shade50,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFEBEE),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.error_outline_rounded,
-                  color: Colors.redAccent,
-                  size: 32,
+                  color: Color(0xFFD32F2F),
+                  size: 28,
                 ),
               ),
               const SizedBox(height: 16),
@@ -51,64 +51,60 @@ class _AuthPageState extends State<AuthPage> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E293B),
+                  color: Color(0xFF2D3748),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
-                  color: Color(0xFF64748B),
+                  color: Colors.grey.shade600,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF5C6AC4),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    elevation: 0,
+                  ),
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text(
+                    'Capito',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
-          actionsAlignment: MainAxisAlignment.center,
-          actions: [
-            SizedBox(
-              width: double.infinity,
-              height: 45,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF3B82F6),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 0,
-                ),
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text(
-                  'Capito',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ),
-          ],
         );
       },
     );
   }
+
   void _signIn() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
 
     if (!_isUniversityEmail(email)) {
-      _showError("Inserisci una mail universitaria valida");
+      _showError("Inserisci una mail universitaria valida (@studenti.unical.it)");
       return;
     }
 
     try {
-      // 1. Esegue il login su Firebase Auth
       await Auth().signInWithEmailAndPassword(email: email, password: password);
       
-      // 2. Se va a buon fine e la pagina è attiva, reindirizza alla Home principale
       if (mounted) {
         Navigator.pushAndRemoveUntil(
           context,
@@ -120,6 +116,7 @@ class _AuthPageState extends State<AuthPage> {
       _showError("Errore di accesso: Credenziali errate o utente non registrato.");
     }
   }
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -127,101 +124,161 @@ class _AuthPageState extends State<AuthPage> {
     super.dispose();
   }
 
-  
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF7F9FC),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 40.0),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 30.0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Text(
-                'Accedi',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E293B),
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Inserisci le tue credenziali!',
-                style: TextStyle(fontSize: 14, color: Colors.grey),
-              ),
-              const SizedBox(height: 40),
-
-              // email
-              const Text('Indirizzo Email', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF334155))),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(
-                  hintText: 'codicefiscale@studenti.unical.it',
-                  hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-                  filled: true,
-                  fillColor: const Color(0xFFF8FAFC),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
               const SizedBox(height: 20),
-
-              // Campo Password
-              const Text('Password', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF334155))),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _passwordController,
-                obscureText: _obscurePassword,
-                decoration: InputDecoration(
-                  hintText: 'Inserisci Password',
-                  hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-                  filled: true,
-                  fillColor: const Color(0xFFF8FAFC),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                  suffixIcon: IconButton(
-                    icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility, color: Colors.grey),
-                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 30),
-
-              // Pulsante Login
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3B82F6),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+              
+              Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE8F0FE),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF5C6AC4).withOpacity(0.08),
+                      blurRadius: 15,
+                      offset: const Offset(0, 5),
                     ),
-                    elevation: 0,
-                  ),
-                  onPressed: _signIn,
-                  child: const Text(
-                    'Accedi',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
-                  ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.school_rounded,
+                  size: 42,
+                  color: Color(0xFF5C6AC4),
                 ),
               ),
               const SizedBox(height: 24),
 
-              // Link per passare alla schermata di Registrazione
+              const Text(
+                'Bentornato!',
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2D3748),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Accedi per continuare la tua esperienza.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
+              ),
+              const SizedBox(height: 36),
+
+              // Form Card Container
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.03),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Campo Email
+                    const Text(
+                      'Indirizzo Email',
+                      style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: TextField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: InputDecoration(
+                          hintText: 'codicefiscale@studenti.unical.it',
+                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          prefixIcon: Icon(Icons.email_outlined, color: Colors.grey.shade400, size: 20),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Campo Password
+                    const Text(
+                      'Password',
+                      style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: TextField(
+                        controller: _passwordController,
+                        obscureText: _obscurePassword,
+                        decoration: InputDecoration(
+                          hintText: 'Inserisci password',
+                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          prefixIcon: Icon(Icons.lock_outline_rounded, color: Colors.grey.shade400, size: 20),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                              color: Colors.grey.shade400,
+                              size: 20,
+                            ),
+                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+
+                    // Pulsante Login
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF5C6AC4),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          elevation: 0,
+                        ),
+                        onPressed: _signIn,
+                        child: const Text(
+                          'Accedi',
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 28),
+
+              // Link Registrazione
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text("Non hai un account? ", style: TextStyle(color: Colors.grey)),
+                  Text("Non hai un account? ", style: TextStyle(color: Colors.grey.shade600, fontSize: 14)),
                   GestureDetector(
                     onTap: () {
                       Navigator.push(
@@ -231,7 +288,7 @@ class _AuthPageState extends State<AuthPage> {
                     },
                     child: const Text(
                       'Registrati',
-                      style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF3B82F6)),
+                      style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF5C6AC4), fontSize: 14),
                     ),
                   ),
                 ],
