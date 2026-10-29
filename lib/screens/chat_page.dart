@@ -4,16 +4,22 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:prima_app/auth.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:prima_app/screens/profilo_utente_page.dart';
+
 
 class ChatPage extends StatefulWidget {
   //prende il receiver id e name
   final String receiverId;
   final String receiverName;
+  // descrizione della richiesta (info/appunti) a cui si sta rispondendo,
+  // presente solo quando la chat viene aperta dalla chat di un insegnamento
+  final String? contesto;
 
   const ChatPage({
     super.key,
     required this.receiverId,
     required this.receiverName,
+    this.contesto,
   });
 
   @override
@@ -21,9 +27,32 @@ class ChatPage extends StatefulWidget {
 }
 
 class _ChatPageState extends State<ChatPage> {
+  // Palette coordinata con la pagina profilo
+  static const Color _primaryColor = Color(0xFF2F5BEA);
+  static const Color _cyan = Color(0xFF14B8D4);
+  static const Color _violet = Color(0xFF7C5CFC);
+  static const Color _backgroundColor = Color(0xFFF4F7FF);
+  static const Color _textDark = Color(0xFF1F2A44);
+  static const Color _textMuted = Color(0xFF7A869F);
+
+  static const LinearGradient _headerGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF3B7BF2), Color(0xFF5B9BFF), Color(0xFF86C1FF)],
+  );
+
+  static const LinearGradient _bubbleGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF3B7BF2), Color(0xFF5B9BFF)],
+  );
+
   final TextEditingController _messageController = TextEditingController();
   final User? currentUser = Auth().currentUser;
   final ImagePicker _picker = ImagePicker();
+
+  // il contesto viene allegato solo al primo messaggio che invio
+  bool _contestoInviato = false;
 
   //segna come letto appena apro la chat
   @override
@@ -31,6 +60,13 @@ class _ChatPageState extends State<ChatPage> {
     super.initState();
     _markMessagesAsRead();
   }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
+  }
+
   //l'id della chat sarà currentid_receiverid
   String _getChatRoomId() {
     final String currentId = currentUser!.uid;
@@ -43,7 +79,7 @@ class _ChatPageState extends State<ChatPage> {
     if (currentUser == null) return;
     final String chatRoomId = _getChatRoomId();
 
-    //i messaggi non letti (in false) passano a true 
+    //i messaggi non letti (in false) passano a true
     final unreadMessagesQuery = await FirebaseFirestore.instance
         .collection('ChatRooms')
         .doc(chatRoomId)
@@ -66,7 +102,7 @@ class _ChatPageState extends State<ChatPage> {
     final String chatRoomId = _getChatRoomId();
     final Timestamp timestamp = Timestamp.now();
 
-    //aggiorna il last message che si vedrà come anteprima della chat 
+    //aggiorna il last message che si vedrà come anteprima della chat
     await FirebaseFirestore.instance
         .collection('ChatRooms')
         .doc(chatRoomId)
@@ -83,6 +119,9 @@ class _ChatPageState extends State<ChatPage> {
       'message': messageText,
       'timestamp': timestamp,
       'isRead': false,
+      // richiesta a cui si sta rispondendo (solo sul primo messaggio)
+      if (!_contestoInviato && widget.contesto != null)
+        'contesto': widget.contesto,
     };
 
     await FirebaseFirestore.instance
@@ -90,12 +129,14 @@ class _ChatPageState extends State<ChatPage> {
         .doc(chatRoomId)
         .collection('Messaggi')
         .add(newMessage);
+
+    _contestoInviato = true;
   }
 
   // selettore di foto
   void _pickAndSendPhoto() async {
     final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
-    
+
     if (image != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Foto selezionata: ${image.name}')),
@@ -115,28 +156,99 @@ class _ChatPageState extends State<ChatPage> {
     }
   }
 
-  
+  // banner con la richiesta a cui si sta rispondendo
+  Widget _buildContestoBanner(String contesto) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: _violet.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _violet.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.reply_rounded, size: 18, color: _violet),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              contesto,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  fontSize: 12.5, color: _textDark, height: 1.35),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   //creazione dell'interfaccia
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FC),
+      backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: Text(
-          widget.receiverName,
-          style: const TextStyle(
-            color: Color(0xFF2D3748),
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
+        title: GestureDetector(
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ProfiloUtentePage(
+                uid: widget.receiverId,
+                nomeFallback: widget.receiverName,
+                // sei già nella chat con questa persona
+                mostraMessaggio: false,
+              ),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  widget.receiverName,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Icon(Icons.info_outline_rounded,
+                  size: 17, color: Colors.white70),
+            ],
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF2D3748)),
-        centerTitle: true,
+        scrolledUnderElevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+        ),
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: _headerGradient,
+            borderRadius:
+                const BorderRadius.vertical(bottom: Radius.circular(28)),
+            boxShadow: [
+              BoxShadow(
+                color: _primaryColor.withValues(alpha: 0.25),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+        ),
       ),
       body: Column(
         children: [
+          if (widget.contesto != null) _buildContestoBanner(widget.contesto!),
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
               stream: FirebaseFirestore.instance
@@ -151,14 +263,18 @@ class _ChatPageState extends State<ChatPage> {
                 }
 
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const Center(
+                      child: CircularProgressIndicator(color: _primaryColor));
                 }
 
                 if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
                   return const Center(
                     child: Text(
                       "Nessun messaggio. Inizia la conversazione! 👋",
-                      style: TextStyle(color: Colors.grey, fontSize: 14),
+                      style: TextStyle(
+                          color: _textMuted,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500),
                     ),
                   );
                 }
@@ -167,23 +283,28 @@ class _ChatPageState extends State<ChatPage> {
 
                 return ListView.builder(
                   reverse: true,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   itemCount: messagesDocs.length,
                   itemBuilder: (context, index) {
-                    final data = messagesDocs[index].data() as Map<String, dynamic>;
+                    final data =
+                        messagesDocs[index].data() as Map<String, dynamic>;
                     final bool isMe = data['senderId'] == currentUser!.uid;
-                    
+
                     Timestamp? t = data['timestamp'] as Timestamp?;
                     String timeString = '';
                     if (t != null) {
                       DateTime dt = t.toDate();
-                      timeString = "${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}";
+                      timeString =
+                          "${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}";
                     }
 
                     return _buildBubble(
                       message: data['message'] ?? data['messaggio'] ?? '',
                       isMe: isMe,
                       time: timeString,
+                      contesto: (data['contesto'] ?? '').toString(),
                     );
                   },
                 );
@@ -195,27 +316,38 @@ class _ChatPageState extends State<ChatPage> {
       ),
     );
   }
+
   //widget per i messaggi
-  Widget _buildBubble({required String message, required bool isMe, required String time}) {
+  Widget _buildBubble({
+    required String message,
+    required bool isMe,
+    required String time,
+    String contesto = '',
+  }) {
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+        constraints:
+            BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
         decoration: BoxDecoration(
-          color: isMe ? const Color.fromARGB(255, 80, 115, 255) : Colors.white, // Bluette pastello
+          gradient: isMe
+              ? _bubbleGradient
+              : null, // Blu brillante per i miei messaggi
+          color: isMe ? null : Colors.white,
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(18),
-            topRight: const Radius.circular(18),
-            bottomLeft: Radius.circular(isMe ? 18 : 4),
-            bottomRight: Radius.circular(isMe ? 4 : 18),
+            topLeft: const Radius.circular(20),
+            topRight: const Radius.circular(20),
+            bottomLeft: Radius.circular(isMe ? 20 : 4),
+            bottomRight: Radius.circular(isMe ? 4 : 20),
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.03),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
+              color: (isMe ? _primaryColor : Colors.black)
+                  .withValues(alpha: isMe ? 0.22 : 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
             ),
           ],
         ),
@@ -223,11 +355,41 @@ class _ChatPageState extends State<ChatPage> {
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              message,
-              style: TextStyle(
-                color: isMe ? Colors.white : const Color(0xFF2D3748),
-                fontSize: 15,
+            // citazione della richiesta, presente solo sul primo messaggio
+            if (contesto.isNotEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+                margin: const EdgeInsets.only(bottom: 6),
+                decoration: BoxDecoration(
+                  color: isMe
+                      ? Colors.white.withValues(alpha: 0.18)
+                      : _violet.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border(
+                    left: BorderSide(
+                        color: isMe ? Colors.white : _violet, width: 3),
+                  ),
+                ),
+                child: Text(
+                  contesto,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    height: 1.3,
+                    color: isMe ? Colors.white : _textDark,
+                  ),
+                ),
+              ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                message,
+                style: TextStyle(
+                  color: isMe ? Colors.white : _textDark,
+                  fontSize: 15,
+                ),
               ),
             ),
             if (time.isNotEmpty) ...[
@@ -235,7 +397,7 @@ class _ChatPageState extends State<ChatPage> {
               Text(
                 time,
                 style: TextStyle(
-                  color: isMe ? Colors.white70 : Colors.grey.shade400,
+                  color: isMe ? Colors.white70 : _textMuted,
                   fontSize: 10,
                 ),
               ),
@@ -245,22 +407,33 @@ class _ChatPageState extends State<ChatPage> {
       ),
     );
   }
+
   //widget per l'inserimento di messaggi
   Widget _buildRichMessageInput() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      color: Colors.white,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        boxShadow: [
+          BoxShadow(
+            color: _primaryColor.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
       child: SafeArea(
         child: Row(
           children: [
-            
             IconButton(
-              icon: const Icon(Icons.attach_file_rounded, color: Color(0xFF5C6AC4)),
+              icon:
+                  const Icon(Icons.attach_file_rounded, color: _primaryColor),
               onPressed: _pickAndSendFile,
               tooltip: 'Allega file',
             ),
             IconButton(
-              icon: const Icon(Icons.image_outlined, color: Color(0xFF5C6AC4)),
+              icon: const Icon(Icons.image_outlined, color: _cyan),
               onPressed: _pickAndSendPhoto,
               tooltip: 'Invia foto',
             ),
@@ -268,28 +441,38 @@ class _ChatPageState extends State<ChatPage> {
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF7F9FC),
+                  color: _backgroundColor,
                   borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0xFFE1E9FF)),
                 ),
                 child: TextField(
                   controller: _messageController,
                   decoration: const InputDecoration(
                     hintText: 'Scrivi un messaggio...',
-                    hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
+                    hintStyle: TextStyle(color: _textMuted, fontSize: 14),
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    contentPadding:
+                        EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   ),
                 ),
               ),
             ),
             const SizedBox(width: 8),
             Container(
-              decoration: const BoxDecoration(
-                color: Color.fromARGB(255, 119, 167, 249),
+              decoration: BoxDecoration(
+                gradient: _bubbleGradient,
                 shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: _primaryColor.withValues(alpha: 0.30),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: IconButton(
-                icon: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+                icon: const Icon(Icons.send_rounded,
+                    color: Colors.white, size: 18),
                 onPressed: _sendMessage,
               ),
             ),

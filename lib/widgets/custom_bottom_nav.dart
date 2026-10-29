@@ -4,7 +4,8 @@ import 'package:prima_app/screens/profile_page.dart';
 import 'package:prima_app/screens/lista_utenti_page.dart';
 
 class CustomBottomNav extends StatefulWidget {
-  const CustomBottomNav({super.key});
+  const CustomBottomNav({super.key, this.initialIndex=2});
+  final int initialIndex;
   
   @override
   State<CustomBottomNav> createState() => _CustomBottomNavState();
@@ -12,28 +13,33 @@ class CustomBottomNav extends StatefulWidget {
 
 class _CustomBottomNavState extends State<CustomBottomNav> {
   int _selectedIndex = 0;
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.initialIndex; // Inizia dall'indice passato (Home = 2)
+  }
 
   final List<Widget> _pages = [
-    const Center(child: Text('Schermata Azioni', style: TextStyle(color: Color(0xFF2D3748), fontSize: 24))),
-    const HomePage(),
     const Center(child: Text('Schermata Mappa', style: TextStyle(color: Color(0xFF2D3748), fontSize: 24))),
     const ListaUtentiPage(),
+    const HomePage(),
+    const Center(child: Text('Schermata Azioni', style: TextStyle(color: Color(0xFF2D3748), fontSize: 24))),
     const ProfilePage(),
   ];
 
   final List<IconData> _icons = [
-    Icons.notifications_outlined,
-    Icons.home_outlined,
     Icons.map_outlined,
     Icons.chat_bubble_outline_rounded,
+    Icons.home_outlined,
+    Icons.notifications_outlined,
     Icons.person_outline_rounded,
   ];
 
   final List<String> _labels = [
-    "Azioni",
-    "Home",
     "Mappa",
     "Chat",
+    "Home",
+    "Notifiche",
     "Profilo"
   ];
 
@@ -63,7 +69,7 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
+                    color: Colors.black.withValues(alpha: 0.04),
                     blurRadius: 10,
                     offset: const Offset(0, -4),
                   ),
@@ -130,7 +136,7 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF5C6AC4).withOpacity(0.15),
+                    color: const Color(0xFF5C6AC4).withValues(alpha: 0.15),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),

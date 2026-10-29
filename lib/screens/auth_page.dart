@@ -11,6 +11,26 @@ class AuthPage extends StatefulWidget {
 }
 
 class _AuthPageState extends State<AuthPage> {
+  // Palette coordinata con le altre pagine
+  static const Color _primaryColor = Color(0xFF2F5BEA);
+  static const Color _cyan = Color(0xFF14B8D4);
+  static const Color _violet = Color(0xFF7C5CFC);
+  static const Color _backgroundColor = Color(0xFFF4F7FF);
+  static const Color _textDark = Color(0xFF1F2A44);
+  static const Color _textMuted = Color(0xFF7A869F);
+
+  static const LinearGradient _headerGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF3B7BF2), Color(0xFF5B9BFF), Color(0xFF86C1FF)],
+  );
+
+  static const LinearGradient _buttonGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF3B7BF2), Color(0xFF5B9BFF)],
+  );
+
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
@@ -26,10 +46,11 @@ class _AuthPageState extends State<AuthPage> {
       builder: (BuildContext context) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(28),
           ),
           backgroundColor: Colors.white,
-          contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+          surfaceTintColor: Colors.transparent,
+          contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -41,50 +62,34 @@ class _AuthPageState extends State<AuthPage> {
                 ),
                 child: const Icon(
                   Icons.error_outline_rounded,
-                  color: Color(0xFFD32F2F),
-                  size: 28,
+                  color: Color(0xFFEF4444),
+                  size: 30,
                 ),
               ),
               const SizedBox(height: 16),
               const Text(
                 'Attenzione',
                 style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2D3748),
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  color: _textDark,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 14,
-                  color: Colors.grey.shade600,
+                  color: _textMuted,
+                  height: 1.4,
                 ),
               ),
               const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
+              _buildGradientButton(
+                label: 'Capito',
                 height: 48,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF5C6AC4),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 0,
-                  ),
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text(
-                    'Capito',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
-                  ),
-                ),
+                onPressed: () => Navigator.of(context).pop(),
               ),
             ],
           ),
@@ -127,174 +132,271 @@ class _AuthPageState extends State<AuthPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FC),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 30.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const SizedBox(height: 20),
-              
-              Container(
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE8F0FE),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF5C6AC4).withOpacity(0.08),
-                      blurRadius: 15,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.school_rounded,
-                  size: 42,
-                  color: Color(0xFF5C6AC4),
-                ),
-              ),
-              const SizedBox(height: 24),
+      backgroundColor: _backgroundColor,
+      body: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _buildHeader(context),
 
-              const Text(
-                'Bentornato!',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2D3748),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Accedi per continuare la tua esperienza.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
-              ),
-              const SizedBox(height: 36),
-
-              // Form Card Container
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Campo Email
-                    const Text(
-                      'Indirizzo Email',
-                      style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: TextField(
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: InputDecoration(
-                          hintText: 'codicefiscale@studenti.unical.it',
-                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
-                          border: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          prefixIcon: Icon(Icons.email_outlined, color: Colors.grey.shade400, size: 20),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Campo Password
-                    const Text(
-                      'Password',
-                      style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: TextField(
-                        controller: _passwordController,
-                        obscureText: _obscurePassword,
-                        decoration: InputDecoration(
-                          hintText: 'Inserisci password',
-                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
-                          border: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          prefixIcon: Icon(Icons.lock_outline_rounded, color: Colors.grey.shade400, size: 20),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-                              color: Colors.grey.shade400,
-                              size: 20,
-                            ),
-                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-
-                    // Pulsante Login
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF5C6AC4),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          elevation: 0,
-                        ),
-                        onPressed: _signIn,
-                        child: const Text(
-                          'Accedi',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 28),
-
-              // Link Registrazione
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 28, 24, 30),
+              child: Column(
                 children: [
-                  Text("Non hai un account? ", style: TextStyle(color: Colors.grey.shade600, fontSize: 14)),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => const RegisterPage()),
-                      );
-                    },
-                    child: const Text(
-                      'Registrati',
-                      style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF5C6AC4), fontSize: 14),
+                  // Form Card Container
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(26),
+                      boxShadow: [
+                        BoxShadow(
+                          color: _primaryColor.withValues(alpha: 0.10),
+                          blurRadius: 24,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
                     ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Campo Email
+                        const Text(
+                          'Indirizzo Email',
+                          style: TextStyle(fontWeight: FontWeight.w700, color: _textDark, fontSize: 13),
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: _inputDecoration(
+                            hint: 'codicefiscale@studenti.unical.it',
+                            icon: Icons.email_outlined,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+
+                        // Campo Password
+                        const Text(
+                          'Password',
+                          style: TextStyle(fontWeight: FontWeight.w700, color: _textDark, fontSize: 13),
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: _passwordController,
+                          obscureText: _obscurePassword,
+                          decoration: _inputDecoration(
+                            hint: 'Inserisci password',
+                            icon: Icons.lock_outline_rounded,
+                          ).copyWith(
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                                color: _textMuted,
+                                size: 20,
+                              ),
+                              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+
+                        // Pulsante Login
+                        _buildGradientButton(
+                          label: 'Accedi',
+                          height: 52,
+                          onPressed: _signIn,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+
+                  // Link Registrazione
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text("Non hai un account? ", style: TextStyle(color: _textMuted, fontSize: 14)),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const RegisterPage()),
+                          );
+                        },
+                        child: const Text(
+                          'Registrati',
+                          style: TextStyle(fontWeight: FontWeight.w800, color: _primaryColor, fontSize: 14),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Header con gradiente, cerchi decorativi, logo e titolo
+  Widget _buildHeader(BuildContext context) {
+    final double topPadding = MediaQuery.of(context).padding.top;
+    const BorderRadius radius = BorderRadius.only(
+      bottomLeft: Radius.circular(44),
+      bottomRight: Radius.circular(44),
+    );
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: _headerGradient,
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: _primaryColor.withValues(alpha: 0.30),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
           ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          alignment: Alignment.topCenter,
+          children: [
+            Positioned(
+              top: -40,
+              right: -30,
+              child: _decorCircle(150, Colors.white.withValues(alpha: 0.10)),
+            ),
+            Positioned(
+              top: 110,
+              left: -50,
+              child: _decorCircle(120, _cyan.withValues(alpha: 0.20)),
+            ),
+            Positioned(
+              bottom: -30,
+              right: 50,
+              child: _decorCircle(90, _violet.withValues(alpha: 0.22)),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(24, topPadding + 40, 24, 40),
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.18),
+                          blurRadius: 18,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.school_rounded,
+                      size: 44,
+                      color: _primaryColor,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+
+                  const Text(
+                    'Bentornato!',
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Accedi per continuare la tua esperienza.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 14, color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _decorCircle(double size, Color color) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+    );
+  }
+
+  // Stile condiviso dai campi di testo
+  InputDecoration _inputDecoration({required String hint, required IconData icon}) {
+    return InputDecoration(
+      filled: true,
+      fillColor: _backgroundColor,
+      hintText: hint,
+      hintStyle: const TextStyle(color: _textMuted, fontSize: 13),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      prefixIcon: Icon(icon, color: _primaryColor, size: 20),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: Color(0xFFE1E9FF)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: _primaryColor, width: 1.6),
+      ),
+    );
+  }
+
+  // Pulsante con gradiente blu
+  Widget _buildGradientButton({
+    required String label,
+    required double height,
+    required VoidCallback onPressed,
+  }) {
+    return Container(
+      width: double.infinity,
+      height: height,
+      decoration: BoxDecoration(
+        gradient: _buttonGradient,
+        borderRadius: BorderRadius.circular(height / 2),
+        boxShadow: [
+          BoxShadow(
+            color: _primaryColor.withValues(alpha: 0.30),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(height / 2),
+          ),
+          elevation: 0,
+        ),
+        onPressed: onPressed,
+        child: Text(
+          label,
+          style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: Colors.white),
         ),
       ),
     );

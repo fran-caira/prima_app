@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:prima_app/screens/scelta_corso.dart';
+import 'package:prima_app/screens/crea_avatar_page.dart';
+import 'package:prima_app/widgets/avatar_widget.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -13,17 +15,48 @@ class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController = TextEditingController();
   final TextEditingController _nomeutenteController = TextEditingController();
-  
+
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
 
+  // Configurazione dell'avatar scelto dall'utente (null = non ancora creato)
+  AvatarConfig? _avatarConfig;
+
+  // Palette grafica
+  static const Color _primary=Color(0xFF376ADA);
+  static const Color _secondary=Color(0xFF6E95EA);
+  static const Color _fondoCampo = Color(0xFFFcfbff); // Sfondo dei campi ancora più chiaro e luminoso
+  static const Color _testoScuro = Color(0xFF2D3748);
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    _nomeutenteController.dispose();
+    super.dispose();
+  }
+
+  // Apre l'editor dell'avatar e riceve la configurazione scelta
+  void _openAvatarCreator() async {
+    final result = await Navigator.push<AvatarConfig>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CreaAvatarPage(initialConfig: _avatarConfig),
+      ),
+    );
+
+    if (result != null) {
+      setState(() => _avatarConfig = result);
+    }
+  }
+
   // controllo se è una mail universitaria
   bool _isUniversityEmail(String email) {
-    //controllo se termina con @studenti.unical.it
     return email.endsWith('@studenti.unical.it');
   }
 
-  // Controllo che la password contenga lettere,  1 numero e un segno 
+  // Controllo che la password contenga lettere, 1 numero e un segno
   bool _isValidPassword(String password) {
     final passwordRegex = RegExp(r'^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$');
     return passwordRegex.hasMatch(password);
@@ -52,6 +85,8 @@ class _RegisterPageState extends State<RegisterPage> {
       _showError("Le password non coincidono.");
       return;
     }
+
+    // Passa alla pagina successiva (CorsoStudiPage) portando con sé i dati e l'avatar
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -59,6 +94,8 @@ class _RegisterPageState extends State<RegisterPage> {
           email: email,
           password: password,
           nomeUtente: nomeutente,
+          // Salva questa mappa su Firestore nel campo 'avatar'
+          avatar: _avatarConfig?.toJson(),
         ),
       ),
     );
@@ -70,10 +107,10 @@ class _RegisterPageState extends State<RegisterPage> {
       builder: (BuildContext context) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(28),
           ),
           backgroundColor: Colors.white,
-          contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+          contentPadding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -86,16 +123,16 @@ class _RegisterPageState extends State<RegisterPage> {
                 child: const Icon(
                   Icons.error_outline_rounded,
                   color: Color(0xFFD32F2F),
-                  size: 28,
+                  size: 30,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               const Text(
                 'Attenzione',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF2D3748),
+                  color: _testoScuro,
                 ),
               ),
               const SizedBox(height: 8),
@@ -105,30 +142,14 @@ class _RegisterPageState extends State<RegisterPage> {
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.grey.shade600,
+                  height: 1.4,
                 ),
               ),
               const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
+              _solidButton(
+                label: 'Capito',
                 height: 48,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF5C6AC4),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 0,
-                  ),
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text(
-                    'Capito',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
-                  ),
-                ),
+                onPressed: () => Navigator.of(context).pop(),
               ),
             ],
           ),
@@ -136,6 +157,56 @@ class _RegisterPageState extends State<RegisterPage> {
       },
     );
   }
+
+  // Pulsante a tinta unita (senza gradiente)
+  Widget _solidButton({
+    required String label,
+    required VoidCallback onPressed,
+    double height = 52,
+  }) {
+    return Container(
+      width: double.infinity,
+      height: height,
+      decoration: BoxDecoration(
+        color: _primary,
+        borderRadius: BorderRadius.circular(height / 2),
+        boxShadow: [
+          BoxShadow(
+            color: _primary.withValues(alpha: 0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(height / 2),
+          ),
+          elevation: 0,
+        ),
+        onPressed: onPressed,
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+            letterSpacing: 0.3,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Decorazione comune dei campi di testo (più chiara e pulita)
+  BoxDecoration get _campoDecoration => BoxDecoration(
+        color: _fondoCampo,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade200, width: 1.2),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -145,220 +216,246 @@ class _RegisterPageState extends State<RegisterPage> {
         title: const Text(
           'Crea Account',
           style: TextStyle(
-            color: Color(0xFF2D3748),
+            color: Colors.white,
             fontWeight: FontWeight.bold,
-            fontSize: 18,
+            fontSize: 17,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: _primary,
         elevation: 0,
         centerTitle: true,
-        iconTheme: const IconThemeData(color: Color(0xFF2D3748)),
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Text(
-                'Crea il tuo Account',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2D3748),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Registrati con la tua mail universitaria!',
-                style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
-              ),
-              const SizedBox(height: 24),
-
-              // immagine del profilo
-              Center(
-                child: Stack(
-                  children: [
-                    const CircleAvatar(
-                      radius: 48,
-                      backgroundColor: Color(0xFFE8F0FE),
-                      child: Icon(Icons.person, size: 48, color: Color(0xFF5C6AC4)),
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        height: 36,
-                        width: 36,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF5C6AC4),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
-                        ),
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          icon: const Icon(Icons.camera_alt, size: 16, color: Colors.white),
-                          onPressed: () {
-                            // implementazione della logica del futuro avatar
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 28),
-
-              // Form Container Card
+              // Header con gradiente viola
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 70),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [_primary, _primary],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.vertical(bottom: Radius.circular(40)),
                 ),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Campo nome utente
-                    const Text('Nome Utente', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13)),
-                    const SizedBox(height: 8),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: TextField(
-                        controller: _nomeutenteController,
-                        keyboardType: TextInputType.text,
-                        decoration: InputDecoration(
-                          hintText: 'Nome utente',
-                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
-                          border: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          prefixIcon: Icon(Icons.person_outline_rounded, color: Colors.grey.shade400, size: 20),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    
-                    // Campo Email Universitaria
-                    const Text('Indirizzo Email', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13)),
-                    const SizedBox(height: 8),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: TextField(
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: InputDecoration(
-                          hintText: 'codicefiscale@studenti.unical.it',
-                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
-                          border: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          prefixIcon: Icon(Icons.email_outlined, color: Colors.grey.shade400, size: 20),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Campo Password
-                    const Text('Password', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13)),
-                    const SizedBox(height: 8),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: TextField(
-                        controller: _passwordController,
-                        obscureText: _obscurePassword,
-                        decoration: InputDecoration(
-                          hintText: 'Crea password',
-                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
-                          border: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          prefixIcon: Icon(Icons.lock_outline_rounded, color: Colors.grey.shade400, size: 20),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-                              color: Colors.grey.shade400,
-                              size: 20,
-                            ),
-                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                          ),
-                        ),
+                    const Text(
+                      'Crea il tuo Account',
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: -0.5,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    // Avviso sui requisiti della password richiesti
                     Text(
-                      'Min. 8 caratteri, tra cui: \n • una lettera, \n • un numero, \n • un simbolo.',
-                      style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                      'Registrati con la tua mail universitaria!',
+                      style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.8)),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
 
-                    // Campo Conferma Password
-                    const Text('Conferma Password', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3748), fontSize: 13)),
-                    const SizedBox(height: 8),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: TextField(
-                        controller: _confirmPasswordController,
-                        obscureText: _obscureConfirmPassword,
-                        decoration: InputDecoration(
-                          hintText: 'Ripeti password',
-                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
-                          border: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          prefixIcon: Icon(Icons.lock_outline_rounded, color: Colors.grey.shade400, size: 20),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscureConfirmPassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-                              color: Colors.grey.shade400,
-                              size: 20,
+                    // Anteprima Avatar (tocca per creare / modificare)
+                    Center(
+                      child: Stack(
+                        children: [
+                          GestureDetector(
+                            onTap: _openAvatarCreator,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white.withValues(alpha: 0.35),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.15),
+                                    blurRadius: 18,
+                                    offset: const Offset(0, 8),
+                                  ),
+                                ],
+                              ),
+                              child: _avatarConfig != null
+                                  ? AvatarView(config: _avatarConfig!, size: 100)
+                                  : const CircleAvatar(
+                                      radius: 50,
+                                      backgroundColor: Color(0xFFF3EEFF),
+                                      child: Icon(
+                                        Icons.face_rounded,
+                                        size: 50,
+                                        color: _primary,
+                                      ),
+                                    ),
                             ),
-                            onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
                           ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-
-                    // Pulsante di Registrazione
-                    SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF5C6AC4),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: Container(
+                              height: 36,
+                              width: 36,
+                              decoration: BoxDecoration(
+                                color: _primary,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white, width: 2.5),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.15),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: IconButton(
+                                padding: EdgeInsets.zero,
+                                icon: const Icon(Icons.edit_rounded, size: 16, color: Colors.white),
+                                onPressed: _openAvatarCreator,
+                              ),
+                            ),
                           ),
-                          elevation: 0,
-                        ),
-                        onPressed: _register,
-                        child: const Text(
-                          'Procedi',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
-                        ),
+                        ],
                       ),
                     ),
                   ],
+                ),
+              ),
+
+              // Form Container Card (sovrapposta all'header)
+              Transform.translate(
+                offset: const Offset(0, -50),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: [
+                        BoxShadow(
+                          color: _primary.withValues(alpha: 0.12),
+                          blurRadius: 24,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Campo nome utente
+                        const Text('Nome Utente', style: TextStyle(fontWeight: FontWeight.w600, color: _testoScuro, fontSize: 13)),
+                        const SizedBox(height: 8),
+                        Container(
+                          decoration: _campoDecoration,
+                          child: TextField(
+                            controller: _nomeutenteController,
+                            keyboardType: TextInputType.text,
+                            decoration: InputDecoration(
+                              hintText: 'Nome utente',
+                              hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                              prefixIcon: const Icon(Icons.person_outline_rounded, color: _secondary, size: 20),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+
+                        // Campo Email Universitaria
+                        const Text('Indirizzo Email', style: TextStyle(fontWeight: FontWeight.w600, color: _testoScuro, fontSize: 13)),
+                        const SizedBox(height: 8),
+                        Container(
+                          decoration: _campoDecoration,
+                          child: TextField(
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: InputDecoration(
+                              hintText: 'codicefiscale@studenti.unical.it',
+                              hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                              prefixIcon: const Icon(Icons.email_outlined, color: _secondary, size: 20),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+
+                        // Campo Password
+                        const Text('Password', style: TextStyle(fontWeight: FontWeight.w600, color: _testoScuro, fontSize: 13)),
+                        const SizedBox(height: 8),
+                        Container(
+                          decoration: _campoDecoration,
+                          child: TextField(
+                            controller: _passwordController,
+                            obscureText: _obscurePassword,
+                            decoration: InputDecoration(
+                              hintText: 'Crea password',
+                              hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                              prefixIcon: const Icon(Icons.lock_outline_rounded, color: _secondary, size: 20),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                                  color: Colors.grey.shade400,
+                                  size: 20,
+                                ),
+                                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          child: Text(
+                            'Min. 8 caratteri, tra cui: \n • una lettera, \n • un numero, \n • un simbolo.',
+                            style: TextStyle(fontSize: 11, color: Colors.grey.shade500, height: 1.3),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+
+                        // Campo Conferma Password
+                        const Text('Conferma Password', style: TextStyle(fontWeight: FontWeight.w600, color: _testoScuro, fontSize: 13)),
+                        const SizedBox(height: 8),
+                        Container(
+                          decoration: _campoDecoration,
+                          child: TextField(
+                            controller: _confirmPasswordController,
+                            obscureText: _obscureConfirmPassword,
+                            decoration: InputDecoration(
+                              hintText: 'Ripeti password',
+                              hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                              prefixIcon: const Icon(Icons.lock_outline_rounded, color: _secondary, size: 20),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscureConfirmPassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                                  color: Colors.grey.shade400,
+                                  size: 20,
+                                ),
+                                onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 32),
+
+                        // Pulsante di Registrazione a tinta unita
+                        _solidButton(
+                          label: 'Procedi',
+                          onPressed: _register,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
