@@ -7,25 +7,37 @@ import 'package:prima_app/services/unical_api_service.dart';
 import 'package:prima_app/screens/chat_insegnamento_page.dart';
 import 'package:prima_app/screens/modifica_insegnamenti_page.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
-  static const _primary = Color(0xFF4F75EF);
-  static const _cyan = Color(0xFF69B2D4);
-  static const _violet = Color(0xFF987DD6); 
-  static const _amber = Color(0xFFF59E0B);
-  static const _bg = Color(0xFFF8FAFC);
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  static const _secondary = Color(0xFF1B2A41);
+  static const _primary = Color(0xFF7A2E3A);
+  static const _violet = Color(0xFF2E1B41); 
+  static const _amber = Color(0xFF321F03);
+  static const _bg = Color(0xFFFAF6F0);
   static const _textDark = Color(0xFF1E293B);
   static const _textMuted = Color(0xFF64748B);
   static const _hairline = Color(0xFFE2E8F0);
 
   // Lista di colori che usiamo ciclicamente in base all'anno di corso (1°, 2°, 3° anno...)
-  static const _coloriAnno = [_primary, _violet, _cyan, _amber];
+  static const _coloriAnno = [_primary, _violet, _secondary];
+
+  // anno attualmente selezionato nei tab. Si memorizza come numero: 0 = "Altri"
+  // (esami senza anno), -1 = nessuna scelta ancora, quindi si parte dal primo anno
+  int _annoSelezionato = -1;
+
+  // converte l'anno (che può essere null) nella chiave numerica usata dai tab
+  int _chiaveAnno(int? anno) => anno ?? 0;
 
   /// Quando l'utente clicca sulla card di un insegnamento, _aprichat si occupa di portarlo
   /// dentro la chat specifica di quell'esame. 
   
-  /// 1. Usa `idChatInsegnamento` (funzione di supporto esterna) passando l'ID del corso e i dati dell'insegnamento
+  /// 1. Usa `idChatInsegnamento` (funzione di chat_insegnamento_page) passando l'ID del corso e i dati dell'insegnamento
   ///    per generare un ID univoco della chat su Firebase.
   /// 2. Spinge sul Navigator la `ChatInsegnamentoPage` passando ID, nome dell'esame e nome del corso.
   void _apriChat(BuildContext context, Map insegnamento, String corso, String corsoId) {
@@ -138,6 +150,16 @@ class HomePage extends StatelessWidget {
                   final anni = perAnno.keys.toList()
                     ..sort((a, b) => (a ?? 99).compareTo(b ?? 99));
 
+                  // Decidiamo quale anno mostrare: quello scelto nei tab, oppure il primo
+                  // se la scelta non esiste più (ad esempio dopo aver tolto tutti gli esami di quell'anno).
+                  final int selChiave = anni.isEmpty
+                      ? -1
+                      : (anni.map((a) => _chiaveAnno(a as int?)).contains(_annoSelezionato)
+                          ? _annoSelezionato
+                          : _chiaveAnno(anni.first as int?));
+                  final int? annoCorrente = selChiave == 0 ? null : selChiave;
+                  final List esamiAnno = perAnno[annoCorrente] ?? [];
+
                   // Funzione di comodo richiamata nei vari punti in cui bisogna aprire la pagina di modifica esami.
                   void modifica() => _apriModifica(
                         context,
@@ -172,31 +194,34 @@ class HomePage extends StatelessWidget {
                           child: _buildSectionTitle(modifica),
                         ),
                         
-                        // 4. Cicliamo su ogni anno trovato...
-                        for (final anno in anni) ...[
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-                            child: _buildYearHeader(anno, perAnno[anno]!.length),
-                          ),
-                          //  per ogni anno creiamo un blocco a scorrimento orizzontale contenente le card degli insegnamenti
-                          SizedBox(
-                            height: 185,
-                            child: ListView.builder(
-                              scrollDirection: Axis.horizontal,
-                              physics: const BouncingScrollPhysics(),
-                              padding: const EdgeInsets.symmetric(horizontal: 20),
-                              itemCount: perAnno[anno]!.length,
-                              itemBuilder: (context, index) => _card(
-                                context,
-                                perAnno[anno]![index],
-                                _colorePerAnno(anno),
-                                corso,
-                                corsoId,
-                              ),
+                        // 4. Tab per scegliere l'anno: uno per ogni anno trovato
+                        _buildYearTabs(anni, perAnno, selChiave),
+                        const SizedBox(height: 18),
+
+                        // 5. Griglia con gli insegnamenti dell'anno selezionato
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          child: GridView.builder(
+                            key: ValueKey(selChiave),
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              mainAxisSpacing: 14,
+                              crossAxisSpacing: 14,
+                              childAspectRatio: 0.92,
+                            ),
+                            itemCount: esamiAnno.length,
+                            itemBuilder: (context, index) => _card(
+                              context,
+                              esamiAnno[index],
+                              _colorePerAnno(annoCorrente),
+                              corso,
+                              corsoId,
                             ),
                           ),
-                          const SizedBox(height: 16),
-                        ],
+                        ),
                       ],
                     ],
                   );
@@ -301,14 +326,14 @@ class HomePage extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF6366F1), Color(0xFF3B82F6)],
+          colors: [_primary,Color(0xFF2B1101)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF3B82F6).withOpacity(0.2),
+            color: const Color(0xFF38160A).withOpacity(0.2),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -445,175 +470,210 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  /// Etichetta separatrice per ciascun anno accademico (es. "1° Anno") 
-  /// con badge numerico che indica quanti esami ci sono in quell'anno.
-  Widget _buildYearHeader(int? anno, int quanti) {
-    final Color colore = _colorePerAnno(anno);
-    return Row(
-      children: [
-        Container(
-          width: 8,
-          height: 18,
-          decoration: BoxDecoration(
-            color: colore,
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          anno != null ? '$anno° Anno' : 'Altri',
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-            color: _textDark,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(
-            color: colore.withOpacity(0.12),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Text(
-            '$quanti',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: colore,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  /// Fila di tab selezionabili, uno per ogni anno accademico (es. "1° Anno").
+  /// Ogni tab ha un badge con il numero di esami di quell'anno; toccandolo
+  /// la griglia sotto mostra solo gli insegnamenti di quell'anno.
+  Widget _buildYearTabs(List anni, Map perAnno, int selChiave) {
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: anni.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (context, index) {
+          final int? anno = anni[index] as int?;
+          final int chiave = _chiaveAnno(anno);
+          final bool selezionato = chiave == selChiave;
+          final Color colore = _colorePerAnno(anno);
+          final int quanti = perAnno[anno]!.length;
 
-  /// Rappresenta il singolo box esame visualizzato nella lista orizzontale.
-  /// - Contiene il nome dell'esame 
-  /// - Mostra l'indicazione del semestre se disponibile.
-  // [MEMO - WIDGET CARD INSEGNAMENTO DECORATA]:
-// Disegna una card moderna e raffinata per ogni insegnamento,
-// con gradiente delicato, bordi rifiniti, badge semestre e pillola d'azione.
-Widget _card(BuildContext context, Map i, Color colore,
-    String corso, String corsoId) {
-  final String? semestre = i['semestre']?.toString();
-
-  return Container(
-    width: 185, // Leggermente più larga per respirare meglio
-    margin: const EdgeInsets.only(right: 14),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: colore.withValues(alpha: 0.18), width: 1.5),
-      boxShadow: [
-        BoxShadow(
-          color: colore.withValues(alpha: 0.10),
-          blurRadius: 20,
-          offset: const Offset(0, 8),
-        ),
-      ],
-    ),
-    child: Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(24),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: () => _apriChat(context, i, corso, corsoId),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              
-              // --- INTESTAZIONE CARD: Icona e Semestre ---
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: colore.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(Icons.menu_book_rounded, color: colore, size: 20),
+          return GestureDetector(
+            onTap: () => setState(() => _annoSelezionato = chiave),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: selezionato ? colore : Colors.white,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: selezionato ? colore : _hairline,
+                  width: 1.3,
                 ),
-                if (semestre != null && semestre.isNotEmpty)
-                  Flexible( // <-- AGGIUNTO FLEXIBLE QUI
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                      margin: const EdgeInsets.only(left: 6),
-                      decoration: BoxDecoration(
-                        color: colore.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: colore.withValues(alpha: 0.2), width: 1),
-                      ),
-                      child: Text(
-                        semestre,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w900,
-                          color: colore,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-              const SizedBox(height: 12),
-              
-              // --- NOME DELL'INSEGNAMENTO ---
-              Text(
-                (i['nome'] ?? '').toString(),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                  color: _textDark,
-                  height: 1.25,
-                  letterSpacing: -0.2,
-                ),
-              ),
-              const SizedBox(height: 12),
-              
-              // --- AZIONE IN BASSO (Pillola "Apri Gruppo") ---
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Apri Gruppo',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: _textMuted,
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(
-                      color: colore,
-                      shape: BoxShape.circle,
-                      boxShadow: [
+                boxShadow: selezionato
+                    ? [
                         BoxShadow(
-                          color: colore.withValues(alpha: 0.3),
-                          blurRadius: 6,
-                          offset: const Offset(0, 3),
+                          color: colore.withOpacity(0.28),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
                         ),
-                      ],
+                      ]
+                    : [],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    anno != null ? '$anno° Anno' : 'Altri',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: selezionato ? Colors.white : _textDark,
                     ),
-                    child: const Icon(Icons.arrow_forward_rounded,
-                        color: Colors.white, size: 13),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: selezionato
+                          ? Colors.white.withOpacity(0.22)
+                          : colore.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '$quanti',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: selezionato ? Colors.white : colore,
+                      ),
+                    ),
                   ),
                 ],
               ),
-            ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// Rappresenta il singolo box esame visualizzato nella griglia.
+  /// - Contiene il nome dell'esame 
+  /// - Mostra l'indicazione del semestre se disponibile.
+  // [MEMO - WIDGET CARD INSEGNAMENTO DECORATA]:
+  // Disegna una card moderna e raffinata per ogni insegnamento,
+  // con gradiente delicato, bordi rifiniti, badge semestre e pillola d'azione.
+  Widget _card(BuildContext context, Map i, Color colore,
+      String corso, String corsoId) {
+    final String? semestre = i['semestre']?.toString();
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: colore.withValues(alpha: 0.18), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: colore.withValues(alpha: 0.10),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () => _apriChat(context, i, corso, corsoId),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                
+                // --- INTESTAZIONE CARD: Icona e Semestre ---
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: colore.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(Icons.menu_book_rounded, color: colore, size: 20),
+                    ),
+                    if (semestre != null && semestre.isNotEmpty)
+                      Flexible( // <-- AGGIUNTO FLEXIBLE QUI
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                          margin: const EdgeInsets.only(left: 6),
+                          decoration: BoxDecoration(
+                            color: colore.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: colore.withValues(alpha: 0.2), width: 1),
+                          ),
+                          child: Text(
+                            semestre,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w900,
+                              color: colore,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                
+                // --- NOME DELL'INSEGNAMENTO ---
+                Text(
+                  (i['nome'] ?? '').toString(),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    color: _textDark,
+                    height: 1.25,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                
+                // --- AZIONE IN BASSO (Pillola "Apri Gruppo") ---
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Apri Gruppo',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: _textMuted,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: colore,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: colore.withValues(alpha: 0.3),
+                            blurRadius: 6,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(Icons.arrow_forward_rounded,
+                          color: Colors.white, size: 13),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

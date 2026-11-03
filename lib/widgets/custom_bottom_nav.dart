@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:prima_app/screens/home_page.dart';
+import 'package:prima_app/screens/mappa_page.dart';
+import 'package:prima_app/screens/notifiche_page.dart';
 import 'package:prima_app/screens/profile_page.dart';
 import 'package:prima_app/screens/lista_utenti_page.dart';
 
@@ -20,10 +22,10 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
   }
 
   final List<Widget> _pages = [
-    const Center(child: Text('Schermata Mappa', style: TextStyle(color: Color(0xFF2D3748), fontSize: 24))),
+    const MappaPage(),
     const ListaUtentiPage(),
     const HomePage(),
-    const Center(child: Text('Schermata Azioni', style: TextStyle(color: Color(0xFF2D3748), fontSize: 24))),
+    const NotifichePage(),
     const ProfilePage(),
   ];
 
@@ -49,7 +51,7 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
     final tabWidth = screenWidth / _icons.length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FC), // Sfondo pastello coordinato
+      backgroundColor: const Color(0xFFFAF6F0), // Sfondo pastello coordinato
       body: Stack(
         children: [
           _pages[_selectedIndex],
@@ -131,12 +133,12 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
                 color: Colors.white,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFFE8F0FE), // Bordo in blu chiaro pastello
+                  color: const Color(0xFFFFDBDB), // Bordo in blu chiaro pastello
                   width: 6,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF5C6AC4).withValues(alpha: 0.15),
+                    color: const Color(0xFF7A2E3A).withValues(alpha: 0.15),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),
@@ -144,7 +146,7 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
               ),
               child: Icon(
                 _icons[_selectedIndex],
-                color: const Color(0xFF5C6AC4), // Icona in bluette pastello
+                color: const Color(0xFF7A2E3A), // Icona in bluette pastello
                 size: 30,
               ),
             ),

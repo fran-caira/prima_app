@@ -39,11 +39,13 @@ class VisibilitaCard extends StatefulWidget {
 }
 
 class _VisibilitaCardState extends State<VisibilitaCard> {
-  static const Color _primary = Color(0xFF376ADA);
-  static const Color _cyan = Color(0xFF14B8D4);
-  static const Color _violet = Color(0xFF7C5CFC);
-  static const Color _amber = Color(0xFFFFA726); 
-  static const Color _rose = Color(0xFFE0568F);
+  static const Color _primary = Color(0xFF7A2E3A);
+  static const Color _salvia = Color(0xFF6F8F72);
+  static const Color _rose = Color(0xFFA8657A);
+  static const Color _amber = Color(0xFFC98A1B);
+  static const Color _bg = Color(0xFFFAF6F0);
+  static const Color _cyan = Color(0xFF16616E);
+  static const Color _violet = Color(0xFF46348F);
   static const Color _textDark = Color(0xFF2D3748);
   static const Color _textMuted = Color(0xFF7A869F);
   static const Color _hairline = Color(0xFFE2E8F0);

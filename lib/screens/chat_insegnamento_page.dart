@@ -58,13 +58,13 @@ class ChatInsegnamentoPage extends StatefulWidget {
 
 class _ChatInsegnamentoPageState extends State<ChatInsegnamentoPage> {
   
-  static const Color _primaryColor = Color(0xFF2F5BEA);
-  static const Color _cyan = Color(0xFF69B2D4);
-  static const Color _violet = Color(0xFF987DD6);
+  static const Color _primaryColor = Color(0xFF7A2E3A);
+  static const Color _cyan = Color(0xFF1B2A41);
+  static const Color _violet = Color(0xFF2E1B41);
   static const Color _amber = Color(0xFFFFA726);
-  static const Color _rose = Color(0xFFE0568F);
-  static const Color _green = Color(0xFF22A06B);
-  static const Color _backgroundColor = Color(0xFFF4F7FF);
+  static const Color _backgroundColor = Color(0xFFFAF6F0);
+  static const Color _rose = Color(0xFF4D1C30);
+  static const Color _green = Color(0xFF173D22);
   static const Color _textDark = Color(0xFF1F2A44);
   static const Color _textMuted = Color(0xFF7A869F);
   
@@ -81,13 +81,13 @@ class _ChatInsegnamentoPageState extends State<ChatInsegnamentoPage> {
   static const LinearGradient _headerGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF3B7BF2), Color(0xFF5B9BFF), Color(0xFF86C1FF)],
+    colors: [_primaryColor, Color(0xFF561C1A), Color(0xFFC35959)],
   );
 
   static const LinearGradient _bubbleGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF3B7BF2), Color(0xFF5B9BFF)],
+    colors: [Color(0xFFFAF6F0),Color(0xFFFAF6F0)],
   );
 
   // Dimensione massima degli allegati
@@ -98,22 +98,22 @@ class _ChatInsegnamentoPageState extends State<ChatInsegnamentoPage> {
     'file': (
       label: 'File',
       icon: Icons.attach_file_rounded,
-      color: Color(0xFF2F5BEA)
+      color: Color(0xFF154C1D)
     ),
     'immagine': (
       label: 'Immagine',
       icon: Icons.image_rounded,
-      color: Color(0xFFE0568F)
+      color: Color(0xFF742043)
     ),
     'info': (
       label: 'Info',
       icon: Icons.help_outline_rounded,
-      color: Color(0xFF14B8D4)
+      color: Color(0xFF3B52C4)
     ),
     'appunti': (
       label: 'Appunti',
       icon: Icons.menu_book_rounded,
-      color: Color(0xFF7C5CFC)
+      color: Color(0xFF8543B4)
     ),
   };
 
@@ -731,8 +731,8 @@ class _ChatInsegnamentoPageState extends State<ChatInsegnamentoPage> {
     final t = _tipi[tipo] ?? _tipi['info']!;
     final isRichiesta = tipo == 'info' || tipo == 'appunti';
     final testo = (data['message'] ?? '').toString();
-    final testoColor = isMe ? Colors.white : _textDark;
-    final mutedColor = isMe ? Colors.white70 : _textMuted;
+    final testoColor = isMe ? _textDark : _textDark;
+    final mutedColor = isMe ? _textMuted : _textMuted;
     final DateTime? dt = (data['timestamp'] as Timestamp?)?.toDate();
 
     Widget contenuto;

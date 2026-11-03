@@ -29,10 +29,9 @@ class CreaAvatarPage extends StatefulWidget {
 
 class _CreaAvatarPageState extends State<CreaAvatarPage> {
   // Palette grafica (coordinata con la pagina di registrazione)
-  static const Color _primary=Color(0xFF376ADA);
-  static const Color _secondary=Color(0xFF6E95EA);
-  static const _fondoCampo = Color(0xFFFCFBFF); // Sfondo delle schede ancora più chiaro e luminoso
- 
+  static const Color _primary = Color(0xFF7A2E3A);
+  static const Color _secondary = Color(0xFF411B2F);
+  static const Color _fondoCampo = Color(0xFFFAF6F0); 
   // Altezze usate per far sovrapporre la card all'header
   static const double _headerContentHeight = 240;
   static const double _headerGradientHeight = 205;

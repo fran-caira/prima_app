@@ -9,11 +9,11 @@ import 'package:prima_app/widgets/visibilita_profilo.dart';
 // rendere visibile (Utenti/{uid}.visibilita). Se uid è il proprio, mostra
 // un'anteprima di come ti vedono gli altri.
 class ProfiloUtentePage extends StatelessWidget {
-  static const Color _primary = Color(0xFF2F5BEA);
-  static const Color _cyan = Color(0xFF14B8D4);
-  static const Color _violet = Color(0xFF7C5CFC);
-  static const Color _amber = Color(0xFFFFA726);
-  static const Color _bg = Color(0xFFF4F7FF);
+  static const Color _primary = Color(0xFF7A2E3A);
+  static const Color _cyan = Color(0xFF1B2A41);
+  static const Color _violet = Color(0xFF2E1B41);
+  static const Color _amber = Color(0xFF7A412E);
+  static const Color _bg = Color(0xFFFAF6F0);
   static const Color _textDark = Color(0xFF1F2A44);
   static const Color _textMuted = Color(0xFF7A869F);
 
@@ -23,7 +23,7 @@ class ProfiloUtentePage extends StatelessWidget {
   static const LinearGradient _headerGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF3B7BF2), Color(0xFF5B9BFF), Color(0xFF86C1FF)],
+    colors: [_primary, _amber],
   );
 
   final String uid;
@@ -116,11 +116,11 @@ class ProfiloUtentePage extends StatelessWidget {
           Icons.business_rounded, 'Dipartimento', dipartimento, _primary));
     }
     if (vis['corsoStudi']! && corso.isNotEmpty) {
-      aggiungi(_riga(Icons.school_rounded, 'Corso di Studi', corso, _violet));
+      aggiungi(_riga(Icons.school_rounded, 'Corso di Studi', corso, _primary));
     }
     if (vis['annoCorso']! && anno.isNotEmpty) {
       aggiungi(
-          _riga(Icons.calendar_today_rounded, 'Anno di Corso', anno, _cyan));
+          _riga(Icons.calendar_today_rounded, 'Anno di Corso', anno, _primary));
     }
 
     final mostraInsegnamenti = vis['insegnamenti']! && insegnamenti.isNotEmpty;

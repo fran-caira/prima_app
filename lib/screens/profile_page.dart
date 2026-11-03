@@ -18,11 +18,11 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  static const Color _primaryColor = Color(0xFF376ADA);
-  static const Color _cyan = Color(0xFF14B8D4);
-  static const Color _violet = Color(0xFF7C5CFC);
+  static const Color _primaryColor = Color(0xFF7A2E3A);
+  static const Color _cyan = Color(0xFF1B2A41);
+  static const Color _violet = Color(0xFF2E1B41);
   static const Color _amber = Color(0xFFFFA726);
-  static const Color _backgroundColor = Color(0xFFF7F9FC);
+  static const Color _backgroundColor = Color(0xFFFAF6F0);
   static const Color _textDark = Color(0xFF2D3748);
   static const Color _textMuted = Color(0xFF7A869F);
   static const Color _hairline = Color(0xFFE2E8F0);
@@ -508,9 +508,10 @@ Widget _buildHeader(BuildContext context, String nome, AvatarConfig? avatarConfi
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 85, 24, 24),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Stack(
@@ -571,6 +572,7 @@ Widget _buildHeader(BuildContext context, String nome, AvatarConfig? avatarConfi
                 nome.isNotEmpty ? nome : 'Studente',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w900,
@@ -588,6 +590,7 @@ Widget _buildHeader(BuildContext context, String nome, AvatarConfig? avatarConfi
                     child: TextField(
                       controller: _bioController,
                       maxLines: 2,
+                      textAlign: TextAlign.center,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => FocusScope.of(context).unfocus(),
                       style: const TextStyle(fontSize: 13.5, color: _textDark, fontWeight: FontWeight.w600),
@@ -607,6 +610,7 @@ Widget _buildHeader(BuildContext context, String nome, AvatarConfig? avatarConfi
               else
                 Text(
                   _bioController.text.isNotEmpty ? _bioController.text : 'Nessuna bio inserita.',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,

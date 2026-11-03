@@ -28,23 +28,23 @@ class ChatPage extends StatefulWidget {
 
 class _ChatPageState extends State<ChatPage> {
   // Palette coordinata con la pagina profilo
-  static const Color _primaryColor = Color(0xFF2F5BEA);
-  static const Color _cyan = Color(0xFF14B8D4);
-  static const Color _violet = Color(0xFF7C5CFC);
-  static const Color _backgroundColor = Color(0xFFF4F7FF);
+  static const Color _primaryColor = Color(0xFF7A2E3A);
+  static const Color _cyan = Color(0xFF1B2A41);
+  static const Color _violet = Color(0xFF2E1B41);
+  static const Color _backgroundColor = Color(0xFFFAF6F0);
   static const Color _textDark = Color(0xFF1F2A44);
   static const Color _textMuted = Color(0xFF7A869F);
 
   static const LinearGradient _headerGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF3B7BF2), Color(0xFF5B9BFF), Color(0xFF86C1FF)],
+    colors: [_primaryColor, Color(0xFF854751),Color(0xFFAE7981)],
   );
 
   static const LinearGradient _bubbleGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF3B7BF2), Color(0xFF5B9BFF)],
+    colors: [Color(0xFFFFF4E2),Color(0xFFFFEDD1),Color(0xFFFFEBCE)],
   );
 
   final TextEditingController _messageController = TextEditingController();
@@ -378,7 +378,7 @@ class _ChatPageState extends State<ChatPage> {
                   style: TextStyle(
                     fontSize: 11.5,
                     height: 1.3,
-                    color: isMe ? Colors.white : _textDark,
+                    color: isMe ? _textDark : _textDark,
                   ),
                 ),
               ),
@@ -387,7 +387,7 @@ class _ChatPageState extends State<ChatPage> {
               child: Text(
                 message,
                 style: TextStyle(
-                  color: isMe ? Colors.white : _textDark,
+                  color: isMe ? _textDark : _textDark,
                   fontSize: 15,
                 ),
               ),
@@ -397,7 +397,7 @@ class _ChatPageState extends State<ChatPage> {
               Text(
                 time,
                 style: TextStyle(
-                  color: isMe ? Colors.white70 : _textMuted,
+                  color: isMe ? _textMuted : _textMuted,
                   fontSize: 10,
                 ),
               ),
@@ -472,7 +472,7 @@ class _ChatPageState extends State<ChatPage> {
               ),
               child: IconButton(
                 icon: const Icon(Icons.send_rounded,
-                    color: Colors.white, size: 18),
+                    color: Color(0xFF3E3E3E), size: 18),
                 onPressed: _sendMessage,
               ),
             ),

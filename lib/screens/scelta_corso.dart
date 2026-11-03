@@ -25,9 +25,9 @@ class CorsoStudiPage extends StatefulWidget {
 
 class _CorsoStudiPageState extends State<CorsoStudiPage> {
   
-  static const Color _primary = Color(0xFF376ADA);
+  static const Color _primary = Color(0xFF7A2E3A);
   static const Color _fondoPagina = Color(0xFFF4F8F9);
-  static const Color _fondoCampo = Color(0xFFFcfbff);
+  static const Color _fondoCampo = Color(0xFFFAF6F0);
   static const Color _testoScuro = Color(0xFF2D3748);
 
   bool _isLoading = true;

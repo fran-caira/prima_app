@@ -36,12 +36,12 @@ class SceltaInsegnamentiPage extends StatefulWidget {
 }
 
 class _SceltaInsegnamentiPageState extends State<SceltaInsegnamentiPage> {
-  static const _primary = Color(0xFF376ADA);
-  static const _secondary=Color(0xFF6E95EA);
+  static const _primary = Color(0xFF7A2E3A);
+  static const _secondary=Color(0xFF7A2E50);
   static const _fondoLilla = Color.fromARGB(255, 249, 251, 253);
-  static const _fondoCampo = Color(0xFFFFFFFF);
+  static const _fondoCampo = Color(0xFFFAF6F0);
   static const _accentoBadge = Color(0xFFDFE6EF); 
-  static const _testoBadge = Color(0xFF2121B6);   
+  static const _testoBadge = Color(0xFF3A0913);   
   static const _textDark = Color(0xFF2D3748);
 
   bool _loading = true;
@@ -136,48 +136,95 @@ class _SceltaInsegnamentiPageState extends State<SceltaInsegnamentiPage> {
 
   /// Crea l'account utente su Firebase Auth e salva tutte le informazioni del profilo,
   /// incluse le scelte accademiche e gli insegnamenti selezionati, all'interno di Cloud Firestore.
-  Future<void> _completaRegistrazione() async {
-    setState(() => _saving = true);
-
-    try {
-      final scelti =
-          _tutti.where((i) => _selezionati.contains(_chiave(i))).toList();
-
-      await Auth().createUserWithEmailAndPassword(
-        email: widget.email,
-        password: widget.password,
-      );
-
-      final User? user = Auth().currentUser;
-      if (user == null) throw Exception('Utente non creato');
-
-      await FirebaseFirestore.instance.collection('Utenti').doc(user.uid).set({
-        'nomeUtente': widget.nomeUtente,
-        'email': widget.email,
-        'dipartimento': widget.corso.dipartimentoNome,
-        'dipartimentoId': widget.corso.dipartimentoId,
-        'corsoStudi': widget.corso.nome,
-        'corsoStudiCod': widget.corso.codice,
-        'cdsId': widget.corso.cdsId,
-        'tipoCorso': widget.corso.tipo,
-        'annoCorso': widget.annoCorso,
-        'insegnamenti': scelti,
-        'avatar': widget.avatar,
-        'hasCompletedSetup': true,
-        'createdAt': Timestamp.now(),
-      });
-
-      if (!mounted) return;
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (context) => const CustomBottomNav()),
-        (route) => false,
-      );
-    } catch (e) {
-      _snack('Errore durante la registrazione: $e');
-      if (mounted) setState(() => _saving = false);
-    }
+  // [MEMO - COMPLETAMENTO REGISTRAZIONE CON VERIFICA EMAIL UNICAL]:
+// Verifica che l'email sia quella istituzionale, crea l'account, invia il link di verifica
+// alla webmail Outlook dello studente e salva i dati su Firestore.
+Future<void> _completaRegistrazione() async {
+  // 1. Controllo preliminare sul dominio dell'email universitaria
+  if (!widget.email.toLowerCase().endsWith('@studenti.unical.it')) {
+    _snack('Devi utilizzare l\'email istituzionale dell\'università (@studenti.unical.it)');
+    return;
   }
+
+  setState(() => _saving = true);
+
+  try {
+    final scelti =
+        _tutti.where((i) => _selezionati.contains(_chiave(i))).toList();
+
+    // 2. Creazione dell'utente su Firebase Auth
+    await Auth().createUserWithEmailAndPassword(
+      email: widget.email,
+      password: widget.password,
+    );
+
+    final User? user = Auth().currentUser;
+    if (user == null) throw Exception('Utente non creato');
+
+    // 3. Invio dell'email di verifica (arriverà su Outlook)
+    await user.sendEmailVerification();
+
+    // 4. Salvataggio dei dati anagrafici e accademici su Firestore
+    await FirebaseFirestore.instance.collection('Utenti').doc(user.uid).set({
+      'nomeUtente': widget.nomeUtente,
+      'email': widget.email,
+      'dipartimento': widget.corso.dipartimentoNome,
+      'dipartimentoId': widget.corso.dipartimentoId,
+      'corsoStudi': widget.corso.nome,
+      'corsoStudiCod': widget.corso.codice,
+      'cdsId': widget.corso.cdsId,
+      'tipoCorso': widget.corso.tipo,
+      'annoCorso': widget.annoCorso,
+      'insegnamenti': scelti,
+      'avatar': widget.avatar,
+      'hasCompletedSetup': true,
+      'createdAt': Timestamp.now(),
+    });
+
+    if (!mounted) return;
+
+    // 5. Mostriamo un avviso chiaro per ricordare allo studente di controllare Outlook
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        backgroundColor: Colors.white,
+        title: const Text(
+          'Controlla la tua posta Outlook',
+          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
+        ),
+        content: const Text(
+          'Ti abbiamo inviato un link di verifica all\'indirizzo della tua email universitaria. '
+          'Aprila su Outlook e clicca sul link per confermare il tuo account!',
+          style: TextStyle(fontSize: 14, height: 1.4),
+        ),
+        actions: [
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _primary,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            ),
+            onPressed: () {
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (context) => const CustomBottomNav()),
+                (route) => false,
+              );
+            },
+            child: const Text('Ho capito, procedi', style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  } catch (e) {
+    _snack('Errore durante la registrazione: $e');
+    if (mounted) setState(() => _saving = false);
+  }
+}
 
   /// Struttura la pagina gestendo lo stato di caricamento e componendo l'header di ricerca,
   /// la lista degli insegnamenti filtrati e la barra inferiore di conferma.
@@ -323,7 +370,7 @@ class _SceltaInsegnamentiPageState extends State<SceltaInsegnamentiPage> {
         label: Text(label),
         selected: selected,
         onSelected: (_) => setState(() => _annoFiltro = anno),
-        selectedColor: const Color(0xFF0F2C50),
+        selectedColor: const Color(0xFF174175),
         backgroundColor: selected ? const Color(0xFFEFF6FF) : Colors.white.withValues(alpha: 0.22),
         labelStyle: TextStyle(
           fontSize: 12,

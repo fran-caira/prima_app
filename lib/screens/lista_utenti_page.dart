@@ -14,11 +14,11 @@ class ListaUtentiPage extends StatefulWidget {
 
 class _ListaUtentiPageState extends State<ListaUtentiPage> {
   // Palette blu coordinata con il resto dell'app
-  static const Color _primaryColor = Color(0xFF376ADA);
-  static const Color _cyan = Color(0xFF14B8D4);
-  static const Color _violet = Color(0xFF7C5CFC);
-  static const Color _amber = Color(0xFFFFA726);
-  static const Color _backgroundColor = Color(0xFFF7F9FC);
+  static const Color _primaryColor = Color(0xFF7A2E3A);
+  static const Color _cyan = Color(0xFF1B2A41);
+  static const Color _amber = Color(0xFF321F03);
+  static const Color _violet = Color(0xFF2E1B41);
+  static const Color _backgroundColor = Color(0xFFFAF6F0);
   static const Color _textDark = Color(0xFF2D3748);
   static const Color _textMuted = Color(0xFF7A869F);
   static const Color _hairline = Color(0xFFE2E8F0);

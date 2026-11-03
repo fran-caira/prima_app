@@ -26,28 +26,31 @@ class ModificaInsegnamentiPage extends StatefulWidget {
 
 class _ModificaInsegnamentiPageState extends State<ModificaInsegnamentiPage> {
   // Palette coordinata con le altre pagine
-  static const Color _primary = Color(0xFF2F5BEA);
-  static const Color _cyan = Color(0xFF14B8D4);
-  static const Color _violet = Color(0xFF7C5CFC);
-  static const Color _amber = Color(0xFFFFA012);
+  static const Color _primary = Color(0xFF7A2E3A);
+  static const Color _terracotta = Color(0xFF793F2B);
+  static const Color _green = Color(0xFF4B664E); // salvia
+  static const Color _blunavy = Color(0xFF102759); // ocra
+  static const Color _violet = Color(0xFFA8657A); // rosa antico
+  static const Color _bg = Color(0xFFFAF6F0);
   static const Color _danger = Color(0xFFEF4444);
-  static const Color _bg = Color(0xFFF4F7FF);
-  static const Color _textDark = Color(0xFF1F2A44);
-  static const Color _textMuted = Color(0xFF7A869F);
+  static const Color _textDark = Color(0xFF3A2F2C);
+  static const Color _textMuted = Color(0xFF8C7F76);
+  static const Color _hairline = Color(0xFFEDE3D6);
+  static const Color _ombra = Color(0xFFB08968);
 
-  // Stessi colori per anno usati nella home
-  static const List<Color> _coloriAnno = [_primary, _violet, _cyan, _amber];
+  // Colori per anno 
+  static const List<Color> _coloriAnno = [_terracotta, _blunavy, _green];
 
   static const LinearGradient _headerGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF3B7BF2), Color(0xFF5B9BFF), Color(0xFF86C1FF)],
+    colors: [_primary, Color(0xFFB84646), Color(0xFFF99797)],
   );
 
   static const LinearGradient _buttonGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF3B7BF2), Color(0xFF5B9BFF)],
+    colors: [_primary, Color(0xFFB84646)],
   );
 
   bool _loading = true;
@@ -73,7 +76,7 @@ class _ModificaInsegnamentiPageState extends State<ModificaInsegnamentiPage> {
   }
 
   Color _colorePerAnno(int? anno) {
-    if (anno == null || anno < 1) return _primary;
+    if (anno == null || anno < 1) return _terracotta;
     return _coloriAnno[(anno - 1) % _coloriAnno.length];
   }
 
@@ -300,7 +303,7 @@ class _ModificaInsegnamentiPageState extends State<ModificaInsegnamentiPage> {
                 const BorderRadius.vertical(bottom: Radius.circular(28)),
             boxShadow: [
               BoxShadow(
-                color: _primary.withValues(alpha: 0.25),
+                color: _primary.withValues(alpha: 0.14),
                 blurRadius: 16,
                 offset: const Offset(0, 6),
               ),
@@ -334,11 +337,12 @@ class _ModificaInsegnamentiPageState extends State<ModificaInsegnamentiPage> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: _hairline),
               boxShadow: [
                 BoxShadow(
-                  color: _primary.withValues(alpha: 0.10),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
+                  color: _ombra.withValues(alpha: 0.10),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),
@@ -388,7 +392,7 @@ class _ModificaInsegnamentiPageState extends State<ModificaInsegnamentiPage> {
             color: selected ? colore : Colors.white,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: selected ? colore : colore.withValues(alpha: 0.25),
+              color: selected ? colore : colore.withValues(alpha: 0.30),
               width: 1.2,
             ),
           ),
@@ -454,23 +458,15 @@ class _ModificaInsegnamentiPageState extends State<ModificaInsegnamentiPage> {
                 height: 30,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: colore.withValues(alpha: 0.14),
+                  color: colore.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: anno != null
-                    ? Text(
-                        '$anno°',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
-                          color: colore,
-                        ),
-                      )
-                    : Icon(Icons.layers_rounded, size: 16, color: colore),
+                child: 
+                    Icon(Icons.school_sharp, size: 16, color: colore),
               ),
               const SizedBox(width: 10),
               Text(
-                anno != null ? '$anno° Anno' : 'Altri insegnamenti',
+                anno != null ? 'Insegnamenti' : 'Altri insegnamenti',
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -503,10 +499,10 @@ class _ModificaInsegnamentiPageState extends State<ModificaInsegnamentiPage> {
 
     // etichetta che mostra cosa succederà al salvataggio
     String? stato;
-    Color statoColore = _cyan;
+    Color statoColore = _green;
     if (selected && !eraSelezionato) {
       stato = 'Nuovo';
-      statoColore = _cyan;
+      statoColore = _green;
     } else if (!selected && eraSelezionato) {
       stato = 'Verrà rimosso';
       statoColore = _danger;
@@ -516,17 +512,20 @@ class _ModificaInsegnamentiPageState extends State<ModificaInsegnamentiPage> {
       padding: const EdgeInsets.only(bottom: 10),
       child: Container(
         decoration: BoxDecoration(
-          color: selected ? colore.withValues(alpha: 0.07) : Colors.white,
+          // una tinta chiara e piena del colore dell'anno, non un fondo scuro
+          color: selected
+              ? Color.alphaBlend(colore.withValues(alpha: 0.10), Colors.white)
+              : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? colore : Colors.transparent,
-            width: 1.8,
+            color: selected ? colore.withValues(alpha: 0.55) : _hairline,
+            width: selected ? 1.5 : 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.white.withValues(alpha: 0.01),
+              color: (selected ? colore : _ombra).withValues(alpha: 0.10),
               blurRadius: 14,
-              offset: const Offset(0, 5),
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -550,7 +549,7 @@ class _ModificaInsegnamentiPageState extends State<ModificaInsegnamentiPage> {
                       shape: BoxShape.circle,
                       color: selected ? colore : Colors.transparent,
                       border: Border.all(
-                        color: selected ? colore : const Color(0xFFC9D4EE),
+                        color: selected ? colore : const Color(0xFFE0D2C0),
                         width: 2,
                       ),
                     ),
@@ -588,7 +587,7 @@ class _ModificaInsegnamentiPageState extends State<ModificaInsegnamentiPage> {
                                       fontSize: 11.5, color: _textMuted),
                                 ),
                               if (obbligatorio)
-                                _tag('Obbligatorio', _amber),
+                                _tag('Obbligatorio', _terracotta),
                               if (stato != null) _tag(stato, statoColore),
                             ],
                           ),
@@ -609,7 +608,7 @@ class _ModificaInsegnamentiPageState extends State<ModificaInsegnamentiPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: colore.withValues(alpha: 0.14),
+        color: colore.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
@@ -633,7 +632,7 @@ class _ModificaInsegnamentiPageState extends State<ModificaInsegnamentiPage> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         boxShadow: [
           BoxShadow(
-            color: _primary.withValues(alpha: 0.08),
+            color: _ombra.withValues(alpha: 0.10),
             blurRadius: 16,
             offset: const Offset(0, -4),
           ),
@@ -661,12 +660,12 @@ class _ModificaInsegnamentiPageState extends State<ModificaInsegnamentiPage> {
             height: 52,
             decoration: BoxDecoration(
               gradient: attivo ? _buttonGradient : null,
-              color: attivo ? null : const Color(0xFFD5DEF2),
+              color: attivo ? null : const Color(0xFFE6D9CA),
               borderRadius: BorderRadius.circular(26),
               boxShadow: attivo
                   ? [
                       BoxShadow(
-                        color: _primary.withValues(alpha: 0.30),
+                        color: _primary.withValues(alpha: 0.20),
                         blurRadius: 14,
                         offset: const Offset(0, 6),
                       ),
