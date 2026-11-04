@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:prima_app/widgets/avatar_widget.dart';
+import 'package:prima_app/widgets/sfondo_decorativo.dart';
 import 'package:prima_app/services/unical_api_service.dart';
 import 'package:prima_app/screens/chat_insegnamento_page.dart';
 import 'package:prima_app/screens/modifica_insegnamenti_page.dart';
@@ -85,148 +86,151 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       backgroundColor: _bg,
-      body: SafeArea(
-        top: false,
-        child: uid == null
-            ? const SizedBox() // Se per qualsiasi motivo l'utente non è loggato, restituiamo un box vuoto di sicurezza.
-          
-            // [MEMO IMPORTANTE]: Usiamo uno StreamBuilder collegato al documento Firestore dell'utente (`Utenti/{uid}`).
-            // lo Stream rimane "in ascolto" live: se l'utente aggiunge un esame da un'altra parte o modifica il profilo,
-            // la Home si aggiorna istantaneamente senza dover ricaricare la pagina manualmente.
-            : StreamBuilder(
-                stream: FirebaseFirestore.instance
-                  .collection('Utenti')
-                  .doc(uid)
-                  .snapshots(),
-                builder: (context, snapshot) {
-                  // Controllo di caricamento: se i dati non sono ancora arrivati da Firebase, mostriamo un loader centrato.
-                  if (!snapshot.hasData || !snapshot.data!.exists) {
-                    return const Center(
-                        child: CircularProgressIndicator(color: _primary));
-                  }
+      // Lo sfondo decorativo avvolge tutto il contenuto della home
+      body: SfondoDecorativo(
+        child: SafeArea(
+          top: false,
+          child: uid == null
+              ? const SizedBox() // Se per qualsiasi motivo l'utente non è loggato, restituiamo un box vuoto di sicurezza.
 
-                  // Estraiamo la mappa dei dati grezzi dal documento Firestore. 
-                  // Usiamo un operatore di cast e di fallback (`?? {}`) per evitare crash se qualche campo manca.
-                  final data = snapshot.data!.data() ?? {};
-                  final nome = (data['nomeUtente'] ?? '').toString();
-                  final corso = (data['corsoStudi'] ?? '').toString();
-                  final corsoId = (data['corsoStudiCod'] ?? corso).toString();
+              // [MEMO IMPORTANTE]: Usiamo uno StreamBuilder collegato al documento Firestore dell'utente (`Utenti/{uid}`).
+              // lo Stream rimane "in ascolto" live: se l'utente aggiunge un esame da un'altra parte o modifica il profilo,
+              // la Home si aggiorna istantaneamente senza dover ricaricare la pagina manualmente.
+              : StreamBuilder(
+                  stream: FirebaseFirestore.instance
+                    .collection('Utenti')
+                    .doc(uid)
+                    .snapshots(),
+                  builder: (context, snapshot) {
+                    // Controllo di caricamento: se i dati non sono ancora arrivati da Firebase, mostriamo un loader centrato.
+                    if (!snapshot.hasData || !snapshot.data!.exists) {
+                      return const Center(
+                          child: CircularProgressIndicator(color: _primary));
+                    }
 
-                  // Ricostruiamo l'oggetto strutturato `CorsoStudi` leggendo i dati salvati nel profilo utente.
-                  // Questo oggetto serve quando dobbiamo passare le informazioni del corso alle API o alle pagine di modifica.
-                  final corsoObj = CorsoStudi(
-                    codice: (data['corsoStudiCod'] ?? '').toString(),
-                    cdsId: data['cdsId']?.toString(),
-                    nome: corso,
-                    tipo: (data['tipoCorso'] ?? '').toString(),
-                    dipartimentoId: (data['dipartimentoId'] ?? '').toString(),
-                    dipartimentoNome: (data['dipartimento'] ?? '').toString(),
-                  );
+                    // Estraiamo la mappa dei dati grezzi dal documento Firestore. 
+                    // Usiamo un operatore di cast e di fallback (`?? {}`) per evitare crash se qualche campo manca.
+                    final data = snapshot.data!.data() ?? {};
+                    final nome = (data['nomeUtente'] ?? '').toString();
+                    final corso = (data['corsoStudi'] ?? '').toString();
+                    final corsoId = (data['corsoStudiCod'] ?? corso).toString();
 
-                  // Gestione sicura dell'avatar personalizzato: se nel documento esiste la chiave 'avatar',
-                  // la deserializziamo nell'oggetto `AvatarConfig` per mostrarlo graficamente.
-                  AvatarConfig? avatarConfig;
-                  if (data.containsKey('avatar') && data['avatar'] != null) {
-                    avatarConfig = AvatarConfig.fromJson(
-                        data['avatar'] as Map<String, dynamic>);
-                  }
+                    // Ricostruiamo l'oggetto strutturato `CorsoStudi` leggendo i dati salvati nel profilo utente.
+                    // Questo oggetto serve quando dobbiamo passare le informazioni del corso alle API o alle pagine di modifica.
+                    final corsoObj = CorsoStudi(
+                      codice: (data['corsoStudiCod'] ?? '').toString(),
+                      cdsId: data['cdsId']?.toString(),
+                      nome: corso,
+                      tipo: (data['tipoCorso'] ?? '').toString(),
+                      dipartimentoId: (data['dipartimentoId'] ?? '').toString(),
+                      dipartimentoNome: (data['dipartimento'] ?? '').toString(),
+                    );
 
-                  // Estraiamo la lista degli insegnamenti salvati nel piano di studi dell'utente.
-                  final rawInsegnamenti = data['insegnamenti'] ?? [];
-                  final insegnamenti = List.from(rawInsegnamenti);
+                    // Gestione sicura dell'avatar personalizzato: se nel documento esiste la chiave 'avatar',
+                    // la deserializziamo nell'oggetto `AvatarConfig` per mostrarlo graficamente.
+                    AvatarConfig? avatarConfig;
+                    if (data.containsKey('avatar') && data['avatar'] != null) {
+                      avatarConfig = AvatarConfig.fromJson(
+                          data['avatar'] as Map<String, dynamic>);
+                    }
 
-                  // Vogliamo mostrare gli insegnamenti suddivisi per anno (es. 1° anno, 2° anno, 3° anno).
-                  // Per farlo, creiamo una mappa di supporto (`perAnno`) dove la chiave è l'anno (int) 
-                  // e il valore è una lista di insegnamenti che appartengono a quell'anno.
-                  final perAnno = {};
-                  for (final i in insegnamenti) {
-                    final mappa = i as Map;
-                    final anno = mappa['anno'] is int ? mappa['anno'] as int : null;
-                    perAnno.putIfAbsent(anno, () => []).add(mappa);
-                  }
-                  
-                  // Estraiamo le chiavi (gli anni) e le ordiniamo in modo crescente (1, 2, 3...).
-                  // Se un esame non ha l'anno specificato, lo posizioniamo alla fine (`?? 99`).
-                  final anni = perAnno.keys.toList()
-                    ..sort((a, b) => (a ?? 99).compareTo(b ?? 99));
+                    // Estraiamo la lista degli insegnamenti salvati nel piano di studi dell'utente.
+                    final rawInsegnamenti = data['insegnamenti'] ?? [];
+                    final insegnamenti = List.from(rawInsegnamenti);
 
-                  // Decidiamo quale anno mostrare: quello scelto nei tab, oppure il primo
-                  // se la scelta non esiste più (ad esempio dopo aver tolto tutti gli esami di quell'anno).
-                  final int selChiave = anni.isEmpty
-                      ? -1
-                      : (anni.map((a) => _chiaveAnno(a as int?)).contains(_annoSelezionato)
-                          ? _annoSelezionato
-                          : _chiaveAnno(anni.first as int?));
-                  final int? annoCorrente = selChiave == 0 ? null : selChiave;
-                  final List esamiAnno = perAnno[annoCorrente] ?? [];
+                    // Vogliamo mostrare gli insegnamenti suddivisi per anno (es. 1° anno, 2° anno, 3° anno).
+                    // Per farlo, creiamo una mappa di supporto (`perAnno`) dove la chiave è l'anno (int) 
+                    // e il valore è una lista di insegnamenti che appartengono a quell'anno.
+                    final perAnno = {};
+                    for (final i in insegnamenti) {
+                      final mappa = i as Map;
+                      final anno = mappa['anno'] is int ? mappa['anno'] as int : null;
+                      perAnno.putIfAbsent(anno, () => []).add(mappa);
+                    }
+                    
+                    // Estraiamo le chiavi (gli anni) e le ordiniamo in modo crescente (1, 2, 3...).
+                    // Se un esame non ha l'anno specificato, lo posizioniamo alla fine (`?? 99`).
+                    final anni = perAnno.keys.toList()
+                      ..sort((a, b) => (a ?? 99).compareTo(b ?? 99));
 
-                  // Funzione di comodo richiamata nei vari punti in cui bisogna aprire la pagina di modifica esami.
-                  void modifica() => _apriModifica(
-                        context,
-                        uid: uid,
-                        corso: corsoObj,
-                        corsoId: corsoId,
-                        insegnamenti: insegnamenti,
-                      );
+                    // Decidiamo quale anno mostrare: quello scelto nei tab, oppure il primo
+                    // se la scelta non esiste più (ad esempio dopo aver tolto tutti gli esami di quell'anno).
+                    final int selChiave = anni.isEmpty
+                        ? -1
+                        : (anni.map((a) => _chiaveAnno(a as int?)).contains(_annoSelezionato)
+                            ? _annoSelezionato
+                            : _chiaveAnno(anni.first as int?));
+                    final int? annoCorrente = selChiave == 0 ? null : selChiave;
+                    final List esamiAnno = perAnno[annoCorrente] ?? [];
 
-                  return ListView(
-                    padding: const EdgeInsets.fromLTRB(0, 0, 0, 120),
-                    children: [
-                      // 1. Barra superiore con avatar e saluto personalizzato
-                      _buildTopBar(context, nome, avatarConfig),
-                      
-                      // 2. Banner centrale che riassume il nome del corso e il conteggio esami
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                        child: _buildBanner(corso, insegnamenti.length),
-                      ),
-                      
-                      // 3. Controllo condizionale: Se l'utente non ha esami, mostriamo lo stato vuoto (Empty State).
-                      if (insegnamenti.isEmpty)
+                    // Funzione di comodo richiamata nei vari punti in cui bisogna aprire la pagina di modifica esami.
+                    void modifica() => _apriModifica(
+                          context,
+                          uid: uid,
+                          corso: corsoObj,
+                          corsoId: corsoId,
+                          insegnamenti: insegnamenti,
+                        );
+
+                    return ListView(
+                      padding: const EdgeInsets.fromLTRB(0, 0, 0, 120),
+                      children: [
+                        // 1. Barra superiore con avatar e saluto personalizzato
+                        _buildTopBar(context, nome, avatarConfig),
+                        
+                        // 2. Banner centrale che riassume il nome del corso e il conteggio esami
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: _buildEmptyState(modifica),
-                        )
-                      else ...[
-                        // Se ci sono esami, mostriamo il titolo della sezione con il bottone "Modifica"
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                          child: _buildSectionTitle(modifica),
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                          child: _buildBanner(corso, insegnamenti.length),
                         ),
                         
-                        // 4. Tab per scegliere l'anno: uno per ogni anno trovato
-                        _buildYearTabs(anni, perAnno, selChiave),
-                        const SizedBox(height: 18),
-
-                        // 5. Griglia con gli insegnamenti dell'anno selezionato
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 220),
-                          child: GridView.builder(
-                            key: ValueKey(selChiave),
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
+                        // 3. Controllo condizionale: Se l'utente non ha esami, mostriamo lo stato vuoto (Empty State).
+                        if (insegnamenti.isEmpty)
+                          Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 20),
-                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              mainAxisSpacing: 14,
-                              crossAxisSpacing: 14,
-                              childAspectRatio: 0.92,
-                            ),
-                            itemCount: esamiAnno.length,
-                            itemBuilder: (context, index) => _card(
-                              context,
-                              esamiAnno[index],
-                              _colorePerAnno(annoCorrente),
-                              corso,
-                              corsoId,
+                            child: _buildEmptyState(modifica),
+                          )
+                        else ...[
+                          // Se ci sono esami, mostriamo il titolo della sezione con il bottone "Modifica"
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                            child: _buildSectionTitle(modifica),
+                          ),
+                          
+                          // 4. Tab per scegliere l'anno: uno per ogni anno trovato
+                          _buildYearTabs(anni, perAnno, selChiave),
+                          const SizedBox(height: 18),
+
+                          // 5. Griglia con gli insegnamenti dell'anno selezionato
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 220),
+                            child: GridView.builder(
+                              key: ValueKey(selChiave),
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: 14,
+                                crossAxisSpacing: 14,
+                                childAspectRatio: 0.92,
+                              ),
+                              itemCount: esamiAnno.length,
+                              itemBuilder: (context, index) => _card(
+                                context,
+                                esamiAnno[index],
+                                _colorePerAnno(annoCorrente),
+                                corso,
+                                corsoId,
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
-                    ],
-                  );
-                },
-              ),
+                    );
+                  },
+                ),
+        ),
       ),
     );
   }
