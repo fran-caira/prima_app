@@ -6,15 +6,15 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:prima_app/auth.dart';
 import 'package:prima_app/screens/chat_insegnamento_page.dart';
 
-// Funzione di supporto per formattare una data in GG/MM/AAAA.
+// formatta la data in GG/MM/AAAA.
 String _fmtData(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
-// Funzione di supporto per formattare un'ora in HH:MM.
+// formatta l'ora in ore:minuti
 String _fmtOra(DateTime d) =>
     '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 
-// Un gruppo di insegnamento a cui l'utente partecipa (uno per ogni esame del piano di studi).
+// Un gruppo di insegnamento a cui l'utente partecipa 
 class _Gruppo {
   final String chatId;
   final String nome;
@@ -35,7 +35,7 @@ class _Notifica {
   final String fileName;
   final int? fileSize;
   final bool inRisposta; // il file risponde a una richiesta
-  final bool rispostaAMia; // ...e la richiesta era mia
+  final bool rispostaAMia; //  la richiesta era mia
 
   const _Notifica({
     required this.id,
@@ -106,7 +106,7 @@ class _NotifichePageState extends State<NotifichePage> {
   void initState() {
     super.initState();
     if (currentUser == null) return;
-    // ascolto il profilo: da lì ricavo gli insegnamenti del piano di studi
+    // controllo nel profilo: da lì ricavo gli insegnamenti del piano di studi
     _subUtente = FirebaseFirestore.instance
         .collection('Utenti')
         .doc(currentUser!.uid)
@@ -245,8 +245,6 @@ class _NotifichePageState extends State<NotifichePage> {
     );
   }
 
-  // ---------------------------------------------------------------- helpers
-
   List<_Notifica> get _tutte {
     final l = _perChat.values.expand((x) => x).toList();
     l.sort((a, b) => b.quando.compareTo(a.quando));
@@ -294,8 +292,6 @@ class _NotifichePageState extends State<NotifichePage> {
     if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} KB';
     return '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
   }
-
-  // ------------------------------------------------------------------ build
 
   @override
   Widget build(BuildContext context) {
@@ -471,7 +467,8 @@ class _NotifichePageState extends State<NotifichePage> {
       ),
     );
   }
-
+  
+  //giorno a cui risalgono le notifiche
   Widget _buildGiorno(String testo) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 14, 4, 10),

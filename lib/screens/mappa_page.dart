@@ -24,6 +24,7 @@ class _Luogo {
   });
 }
 
+//salvo una lista di luoghi predefiniti, non sono modificabili se non da codice
 const List<_Luogo> _luoghi = [
   _Luogo(
     id: 'biblioteca_ateneo',
@@ -55,7 +56,7 @@ const List<_Luogo> _luoghi = [
   ),
 ];
 
-// una sessione di studio programmata da un utente
+// campi della sessione di studio programmata da un utente
 class _Sessione {
   final String id;
   final String uid;
@@ -100,7 +101,7 @@ class MappaPage extends StatefulWidget {
 }
 
 class _MappaPageState extends State<MappaPage> {
-  // stessa palette della lista chat
+  
   static const Color _paper = Color(0xFFF7F5F0);
   static const Color _ink = Color(0xFF14181F);
   static const Color _primary = Color(0xFF7A2E3A);
@@ -108,19 +109,20 @@ class _MappaPageState extends State<MappaPage> {
   static const Color _muted = Color(0xFF80857E);
   static const Color _hairline = Color(0xFFE4E1D8);
 
-  // centro del campus (Wikipedia: 39.36361 N, 16.22639 E)
+  // centro dell'unical
   static const LatLng _centroCampus = LatLng(39.36361, 16.22639);
 
-  // altezza della barra di navigazione in basso (CustomBottomNav)
+  // altezza della barra di navigazione in modo da vedere bene la mappa
   static const double _altezzaNav = 80;
 
   final User? currentUser = Auth().currentUser;
 
-  // le sessioni si leggono con due query separate perché le regole di
-  // sicurezza devono poter dimostrare che non si leggono sessioni private altrui
+  // separo le sessioni private dalle pubbliche con due query
   late final Stream<QuerySnapshot> _streamPubbliche;
   late final Stream<QuerySnapshot> _streamMie;
 
+
+  //inizializzazione
   @override
   void initState() {
     super.initState();
@@ -141,16 +143,18 @@ class _MappaPageState extends State<MappaPage> {
     }
   }
 
-  // ---------------------------------------------------------------- helpers
+  
 
   static const List<String> _giorni = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
   static const List<String> _mesi = [
     'gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'
   ];
 
+  //formatto l'ora
   String _fmtOra(DateTime d) =>
       '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 
+  //formatto il giorno in modo da dare "oggi", "domani" e poi partire con i giorni in numero
   String _fmtGiorno(DateTime d) {
     final DateTime oggi = DateTime.now();
     final DateTime solo = DateTime(d.year, d.month, d.day);
@@ -185,6 +189,7 @@ class _MappaPageState extends State<MappaPage> {
     return lista;
   }
 
+  //se l'utente non ha avatar , restituisce un cerchio con l'iniziale
   Widget _buildMonogram(String nome, {double radius = 22}) {
     final String iniziale = nome.isNotEmpty ? nome[0].toUpperCase() : '?';
     return CircleAvatar(
@@ -197,6 +202,8 @@ class _MappaPageState extends State<MappaPage> {
     );
   }
 
+  //uso i colori scelti all'inizio
+
   Widget _themed(BuildContext context, Widget? child) {
     return Theme(
       data: Theme.of(context).copyWith(
@@ -206,8 +213,7 @@ class _MappaPageState extends State<MappaPage> {
     );
   }
 
-  // ------------------------------------------------------------------ build
-
+  
   @override
   Widget build(BuildContext context) {
     if (currentUser == null) {
@@ -215,7 +221,7 @@ class _MappaPageState extends State<MappaPage> {
         body: Center(child: Text("Utente non autenticato.")),
       );
     }
-
+    //ho due stream per le sessioni private e pubbliche
     return Scaffold(
       backgroundColor: _paper,
       body: StreamBuilder<QuerySnapshot>(
@@ -233,6 +239,7 @@ class _MappaPageState extends State<MappaPage> {
     );
   }
 
+  //costruisco la mappa
   Widget _buildMappa(BuildContext context, List<_Sessione> sessioni) {
     return Stack(
       children: [
@@ -246,10 +253,10 @@ class _MappaPageState extends State<MappaPage> {
               flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
             ),
           ),
+          //uso openStreetMap
           children: [
             TileLayer(
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              // metti qui l'id reale della tua app (applicationId)
               userAgentPackageName: 'com.example.prima_app',
             ),
             MarkerLayer(
@@ -270,7 +277,7 @@ class _MappaPageState extends State<MappaPage> {
           ],
         ),
 
-        // intestazione flottante
+        //intestazione della pagina
         Positioned(
           top: 0,
           left: 0,
@@ -325,7 +332,7 @@ class _MappaPageState extends State<MappaPage> {
           ),
         ),
 
-        // crediti della mappa (richiesti da OpenStreetMap)
+        // crediti della mappa 
         Positioned(
           left: 12,
           bottom: _altezzaNav + 6,
@@ -390,6 +397,7 @@ class _MappaPageState extends State<MappaPage> {
                 color: Colors.white,
                 shape: BoxShape.circle,
                 border: Border.all(
+                  //avrà bordo dorato se c'è una mia sessione, bordeaux se ce ne sono di altri, griga altrimenti
                   color: haMia ? _gold : (conteggio > 0 ? _primary : _hairline),
                   width: 2.2,
                 ),
@@ -442,7 +450,6 @@ class _MappaPageState extends State<MappaPage> {
     );
   }
 
-  // ------------------------------------------------------------- bottom sheet
 
   Future<void> _mostraSheet(Widget Function(BuildContext) builder) {
     return showModalBottomSheet(
@@ -467,7 +474,7 @@ class _MappaPageState extends State<MappaPage> {
     );
   }
 
-  // scheda di un luogo con chi sarà lì
+  // scheda di un luogo con le sessioni organizzate in quel luogo
   void _apriLuogo(_Luogo luogo, List<_Sessione> sessioni) {
     _mostraSheet((sheetContext) {
       return SafeArea(
@@ -556,7 +563,7 @@ class _MappaPageState extends State<MappaPage> {
                     shrinkWrap: true,
                     padding: const EdgeInsets.only(bottom: 20),
                     itemCount: sessioni.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1, indent: 20, endIndent: 20, color: _hairline),
+                    separatorBuilder: (_, _) => const Divider(height: 1, indent: 20, endIndent: 20, color: _hairline),
                     itemBuilder: (context, i) => _buildSessioneRow(sheetContext, sessioni[i], mostraLuogo: false),
                   ),
                 ),
@@ -600,7 +607,7 @@ class _MappaPageState extends State<MappaPage> {
                     shrinkWrap: true,
                     padding: const EdgeInsets.only(bottom: 20),
                     itemCount: mie.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1, indent: 20, endIndent: 20, color: _hairline),
+                    separatorBuilder: (_, _) => const Divider(height: 1, indent: 20, endIndent: 20, color: _hairline),
                     itemBuilder: (context, i) => _buildSessioneRow(sheetContext, mie[i], mostraLuogo: true),
                   ),
                 ),
@@ -611,6 +618,8 @@ class _MappaPageState extends State<MappaPage> {
     });
   }
 
+  //vedo la riga delle sessioni che ho programmato io o che hanno programmato gli altri utenti 
+  // e sono pubbliche
   Widget _buildSessioneRow(BuildContext sheetContext, _Sessione s, {required bool mostraLuogo}) {
     final bool mia = s.uid == currentUser!.uid;
     final _Luogo luogo = _luogoById(s.luogoId);
@@ -705,12 +714,13 @@ class _MappaPageState extends State<MappaPage> {
     );
   }
 
-  // ------------------------------------------------------- nuova sessione
-
+  
+  //programmo una nuova sessione
   void _apriNuovaSessione({_Luogo? preselezionato}) {
     _Luogo luogo = preselezionato ?? _luoghi.first;
 
-    // giorno di oggi e ora iniziale valida (se fuori orario 8-19, imposta le 8)
+    // parte di default con giorno e ora attuale
+    // se sfora la fascia oraria 8-19 parte dalle 8
     final DateTime adesso = DateTime.now();
     DateTime giorno = DateTime(adesso.year, adesso.month, adesso.day);
     
@@ -911,7 +921,7 @@ class _MappaPageState extends State<MappaPage> {
                               ),
                               Text(
                                 pubblica
-                                    ? 'Gli altri potranno vedere che sarai qui e scriverti.'
+                                    ? 'Gli altri potranno vedere che hai una sessione di studio in programma qui e potranno scriverti.'
                                     : 'Resta nel tuo calendario, nessun altro la vede.',
                                 style: const TextStyle(fontSize: 12, color: _muted, height: 1.3),
                               ),
@@ -920,7 +930,7 @@ class _MappaPageState extends State<MappaPage> {
                         ),
                         Switch(
                           value: pubblica,
-                          activeColor: _primary,
+                          activeThumbColor: _primary,
                           onChanged: (v) => setSheet(() => pubblica = v),
                         ),
                       ],

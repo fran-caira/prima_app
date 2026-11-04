@@ -107,7 +107,7 @@ class _HomePageState extends State<HomePage> {
 
                   // Estraiamo la mappa dei dati grezzi dal documento Firestore. 
                   // Usiamo un operatore di cast e di fallback (`?? {}`) per evitare crash se qualche campo manca.
-                  final data = snapshot.data!.data() as Map<String, dynamic>? ?? {};
+                  final data = snapshot.data!.data() ?? {};
                   final nome = (data['nomeUtente'] ?? '').toString();
                   final corso = (data['corsoStudi'] ?? '').toString();
                   final corsoId = (data['corsoStudiCod'] ?? corso).toString();
@@ -260,7 +260,7 @@ class _HomePageState extends State<HomePage> {
               border: Border.all(color: _hairline, width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: _primary.withOpacity(0.06),
+                  color: _primary.withValues(alpha: 0.06),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -333,7 +333,7 @@ class _HomePageState extends State<HomePage> {
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF38160A).withOpacity(0.2),
+            color: const Color(0xFF38160A).withValues(alpha: 0.2),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -344,7 +344,7 @@ class _HomePageState extends State<HomePage> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Icon(Icons.school_rounded, size: 32, color: Colors.white),
@@ -481,7 +481,7 @@ class _HomePageState extends State<HomePage> {
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 20),
         itemCount: anni.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final int? anno = anni[index] as int?;
           final int chiave = _chiaveAnno(anno);
@@ -505,7 +505,7 @@ class _HomePageState extends State<HomePage> {
                 boxShadow: selezionato
                     ? [
                         BoxShadow(
-                          color: colore.withOpacity(0.28),
+                          color: colore.withValues(alpha: 0.28),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -528,8 +528,8 @@ class _HomePageState extends State<HomePage> {
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
                       color: selezionato
-                          ? Colors.white.withOpacity(0.22)
-                          : colore.withOpacity(0.12),
+                          ? Colors.white.withValues(alpha: 0.22)
+                          : colore.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(

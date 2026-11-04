@@ -245,7 +245,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
     final String iniziale = nome.isNotEmpty ? nome[0].toUpperCase() : '?';
     return CircleAvatar(
       radius: radius,
-      backgroundColor: tint.withOpacity(0.12),
+      backgroundColor: tint.withValues(alpha: 0.12),
       child: Text(
         iniziale,
         style: TextStyle(
@@ -267,7 +267,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
           border: Border.all(color: _hairline),
           boxShadow: [
             BoxShadow(
-              color: _primaryColor.withOpacity(0.04),
+              color: _primaryColor.withValues(alpha: 0.04),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -380,7 +380,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: _amber.withOpacity(0.6), width: 1.6),
+                    border: Border.all(color: _amber.withValues(alpha: 0.6), width: 1.6),
                   ),
                   child: SizedBox(
                     width: 64,
@@ -593,7 +593,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: isRecommended ? _amber.withOpacity(0.6) : Colors.transparent,
+                    color: isRecommended ? _amber.withValues(alpha: 0.6) : Colors.transparent,
                     width: 1.6,
                   ),
                 ),
@@ -622,7 +622,7 @@ class _ListaUtentiPageState extends State<ListaUtentiPage> {
                   ? Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: _amber.withOpacity(0.12),
+                        color: _amber.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Text(
