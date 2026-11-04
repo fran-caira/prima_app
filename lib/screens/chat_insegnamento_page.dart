@@ -84,10 +84,12 @@ class _ChatInsegnamentoPageState extends State<ChatInsegnamentoPage> {
     colors: [_primaryColor, Color(0xFF561C1A), Color(0xFFC35959)],
   );
 
+  // tinta bordeaux chiarissima: si distingue sia dallo sfondo crema
+  // sia dalle bolle bianche degli altri utenti
   static const LinearGradient _bubbleGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFFAF6F0),Color(0xFFFAF6F0)],
+    colors: [Color(0xFFF6EFE7), Color(0xFFEBE2D3)],
   );
 
   // Dimensione massima degli allegati
@@ -666,20 +668,22 @@ class _ChatInsegnamentoPageState extends State<ChatInsegnamentoPage> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
       decoration: BoxDecoration(
-        color: isMe ? Colors.white.withValues(alpha: 0.18) : _violet.withValues(alpha: 0.08),
+        color: isMe
+            ? Colors.white.withValues(alpha: 0.6)
+            : _violet.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(10),
         border: Border(
-          left: BorderSide(color: isMe ? Colors.white : _violet, width: 3),
+          left: BorderSide(color: isMe ? _primaryColor : _violet, width: 3),
         ),
       ),
       child: Text(
         'In risposta a · $testo',
         maxLines: 3,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(
+        style: const TextStyle(
           fontSize: 11.5,
           height: 1.3,
-          color: isMe ? Colors.white : _textDark,
+          color: _textDark,
         ),
       ),
     );
@@ -842,7 +846,7 @@ class _ChatInsegnamentoPageState extends State<ChatInsegnamentoPage> {
                         const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                     decoration: BoxDecoration(
                       color: isMe
-                          ? Colors.white.withValues(alpha: 0.22)
+                          ? Colors.white.withValues(alpha: 0.7)
                           : _green.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -851,7 +855,7 @@ class _ChatInsegnamentoPageState extends State<ChatInsegnamentoPage> {
                       nRisposte == 1
                           ? '1 risposta con file'
                           : '$nRisposte risposte con file',
-                      isMe ? Colors.white : _green,
+                      _green,
                       bold: true,
                       size: 11,
                     ),
@@ -872,13 +876,21 @@ class _ChatInsegnamentoPageState extends State<ChatInsegnamentoPage> {
       );
     }
 
+    // larghezza uguale per tutte le bolle (80% dello schermo)
+    final double larghezza = MediaQuery.of(context).size.width * 0.8;
+
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        constraints:
-            BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.8),
+        // tutte le bolle hanno la stessa larghezza; le richieste (info/appunti)
+        // hanno anche la stessa altezza minima, così appaiono uniformi
+        constraints: BoxConstraints(
+          minWidth: larghezza,
+          maxWidth: larghezza,
+          minHeight: isRichiesta ? 100 : 0,
+        ),
         decoration: BoxDecoration(
           gradient: isMe ? _bubbleGradient : null,
           color: isMe ? null : Colors.white,
@@ -891,7 +903,7 @@ class _ChatInsegnamentoPageState extends State<ChatInsegnamentoPage> {
           boxShadow: [
             BoxShadow(
               color: (isMe ? _primaryColor : Colors.black)
-                  .withValues(alpha: isMe ? 0.22 : 0.05),
+                  .withValues(alpha: isMe ? 0.12 : 0.05),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -918,21 +930,21 @@ class _ChatInsegnamentoPageState extends State<ChatInsegnamentoPage> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
                 color: isMe
-                    ? Colors.white.withValues(alpha: 0.22)
+                    ? Colors.white.withValues(alpha: 0.75)
                     : t.color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(t.icon, size: 12, color: isMe ? Colors.white : t.color),
+                  Icon(t.icon, size: 12, color: t.color),
                   const SizedBox(width: 4),
                   Text(
                     t.label,
                     style: TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
-                      color: isMe ? Colors.white : t.color,
+                      color: t.color,
                     ),
                   ),
                 ],
