@@ -50,6 +50,8 @@ dependencies:
   url_launcher: ^6.3.0
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
+  supabase_flutter: ^2.18.3
+  cloudinary_public: ^0.23.1
   
 
 dev_dependencies:

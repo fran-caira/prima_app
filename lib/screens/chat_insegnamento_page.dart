@@ -4,10 +4,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
+// "show" necessario: supabase_flutter esporta anche una classe User
+// che andrebbe in conflitto con quella di firebase_auth
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show Supabase, StorageException;
+import 'package:cloudinary_public/cloudinary_public.dart';
 import 'package:prima_app/auth.dart';
 import 'package:prima_app/screens/chat_page.dart';
 
@@ -89,11 +93,21 @@ class _ChatInsegnamentoPageState extends State<ChatInsegnamentoPage> {
   static const LinearGradient _bubbleGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFF6EFE7), Color(0xFFEBE2D3)],
+    colors: [Color(0xFFF6E7E8), Color(0xFFEBD3D6)],
   );
 
   // Dimensione massima degli allegati
   static const int _maxBytes = 20 * 1024 * 1024; // 20 MB
+
+  // Configurazione dei servizi di archiviazione
+  // (sostituisci i valori con i tuoi)
+  static const String _bucketFile = 'chat-files'; // bucket pubblico di Supabase
+  static const String _cloudName = 'hmlyqrdf'; // Cloudinary
+  static const String _uploadPreset = 'chat_unsigned'; // preset unsigned
+
+  // client Cloudinary per l'upload delle immagini
+  final CloudinaryPublic _cloudinary =
+      CloudinaryPublic(_cloudName, _uploadPreset, cache: false);
 
   // I 4 tipi di messaggio consentiti
   static const _tipi = {
@@ -411,40 +425,49 @@ class _ChatInsegnamentoPageState extends State<ChatInsegnamentoPage> {
     await _caricaEPubblica(file, x.name, 'immagine', size);
   }
 
-  // Gestisce l'upload effettivo del file su Firebase Storage con tracciamento del progresso e salvataggio su Firestore.
+  // I file (pdf, word, ecc.) vanno su Supabase Storage.
+  // Restituisce l'URL pubblico del file caricato.
+  Future<String> _caricaSuSupabase(File file, String nome) async {
+    final nomeSicuro = nome.replaceAll(RegExp(r'[^\w.\-]+'), '_');
+    final percorso =
+        '${widget.chatId}/${DateTime.now().millisecondsSinceEpoch}_$nomeSicuro';
+    final storage = Supabase.instance.client.storage.from(_bucketFile);
+
+    await storage.upload(percorso, file).timeout(const Duration(seconds: 60));
+    return storage.getPublicUrl(percorso);
+  }
+
+  // Le immagini vanno su Cloudinary, con barra di progresso.
+  // Restituisce l'URL https dell'immagine.
+  Future<String> _caricaSuCloudinary(File file) async {
+    final res = await _cloudinary.uploadFile(
+      CloudinaryFile.fromFile(
+        file.path,
+        resourceType: CloudinaryResourceType.Image,
+        folder: 'chat_insegnamenti/${widget.chatId}',
+      ),
+      onProgress: (count, total) {
+        if (total > 0 && mounted) {
+          setState(() => _progress = count / total);
+        }
+      },
+    );
+    return res.secureUrl;
+  }
+
+  // Gestisce l'upload effettivo (Supabase per i file, Cloudinary per le immagini)
+  // e poi salva su Firestore solo l'URL e i metadati.
   Future<void> _caricaEPubblica(File file, String nome, String tipo, int size,
-    {String? rispostaA}) async {
+      {String? rispostaA}) async {
     setState(() {
       _uploading = true;
       _progress = null;
     });
     try {
-      final storage = FirebaseStorage.instance;
-      // di default riprova per 10 minuti: così fallisce subito con l'errore vero
-      storage.setMaxUploadRetryTime(const Duration(seconds: 20));
-
-      final nomeSicuro = nome.replaceAll(RegExp(r'[^\w.\-]+'), '_');
-      final ref = storage.ref(
-          'chat_insegnamenti/${widget.chatId}/${DateTime.now().millisecondsSinceEpoch}_$nomeSicuro');
-
-      debugPrint('UPLOAD bucket=${storage.bucket} path=${ref.fullPath} '
-          'size=$size exists=${await file.exists()}');
-
-      final task = ref.putFile(file);
-      task.snapshotEvents.listen((s) {
-        if (s.totalBytes > 0 && mounted) {
-          setState(() => _progress = s.bytesTransferred / s.totalBytes);
-        }
-      }, onError: (_) {});
-      try {
-        await task.timeout(const Duration(seconds: 30));
-      } on TimeoutException {
-        await task.cancel();
-        throw Exception('Timeout: Storage non risponde (controlla regole e configurazione)');
-      }
-
-      final url = await ref.getDownloadURL();
-      debugPrint('UPLOAD storage ok, ora scrivo su Firestore');
+      final String url = tipo == 'immagine'
+          ? await _caricaSuCloudinary(file)
+          : await _caricaSuSupabase(file, nome);
+      debugPrint('UPLOAD ok ($tipo), ora scrivo su Firestore');
 
       await _pubblica(
         tipo: tipo,
@@ -454,9 +477,14 @@ class _ChatInsegnamentoPageState extends State<ChatInsegnamentoPage> {
         rispostaA: rispostaA,
       );
       debugPrint('UPLOAD completato');
-    } on FirebaseException catch (e) {
-      debugPrint('UPLOAD FirebaseException code=${e.code} msg=${e.message}');
-      _snack('Errore ${e.code}: ${e.message}');
+    } on TimeoutException {
+      _snack('Timeout: il servizio di archiviazione non risponde');
+    } on StorageException catch (e) {
+      debugPrint('UPLOAD StorageException: ${e.message}');
+      _snack('Errore archiviazione: ${e.message}');
+    } on CloudinaryException catch (e) {
+      debugPrint('UPLOAD CloudinaryException: ${e.message}');
+      _snack('Errore immagine: ${e.message}');
     } catch (e) {
       debugPrint('UPLOAD errore: $e');
       _snack('Errore durante l\'invio: $e');

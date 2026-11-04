@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:prima_app/auth.dart';
 import 'package:prima_app/screens/auth_page.dart';
 import 'package:prima_app/screens/crea_avatar_page.dart';
+import 'package:prima_app/screens/crediti_page.dart';
 import 'package:prima_app/widgets/avatar_widget.dart';
 import 'package:prima_app/widgets/visibilita_profilo.dart';
 
@@ -423,6 +424,31 @@ class _ProfilePageState extends State<ProfilePage> {
                           iniziale: leggiVisibilita(userData),
                         ),
                         const SizedBox(height: 32),
+                                                // pulsante per aprire la pagina dei crediti e delle licenze
+                        SizedBox(
+                          width: double.infinity,
+                          height: 52,
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: _primaryColor.withValues(alpha: 0.06),
+                              side: const BorderSide(color: _primaryColor, width: 1.5),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(26),
+                              ),
+                              foregroundColor: _primaryColor,
+                            ),
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => const CreditiPage()),
+                            ),
+                            icon: const Icon(Icons.info_outline_rounded, size: 20),
+                            label: const Text(
+                              'Crediti e licenze',
+                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
 
                         SizedBox(
                           width: double.infinity,

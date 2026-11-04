@@ -5,10 +5,15 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:prima_app/widgets/custom_bottom_nav.dart';
 import 'firebase_options.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
+  );
+  await Supabase.initialize(
+    url: 'https://jzjgmzqlcdriufjipxua.supabase.co',
+    publishableKey: 'sb_publishable_16GOwLi8gyzRblp0v0IFcA_zNC4XiTZ',
   );
   await FirebaseAuth.instance.signOut();
   runApp(const MyApp());
