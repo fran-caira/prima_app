@@ -15,7 +15,6 @@ void main() async{
     url: 'https://jzjgmzqlcdriufjipxua.supabase.co',
     publishableKey: 'sb_publishable_16GOwLi8gyzRblp0v0IFcA_zNC4XiTZ',
   );
-  await FirebaseAuth.instance.signOut();
   runApp(const MyApp());
 }
 

@@ -39,7 +39,7 @@ class _SceltaInsegnamentiPageState extends State<SceltaInsegnamentiPage> {
   static const _primary = Color(0xFF7A2E3A);
   static const _secondary=Color(0xFF7A2E50);
   static const _fondoLilla = Color.fromARGB(255, 249, 251, 253);
-  static const _fondoCampo = Color(0xFFFAF6F0);
+  static const _fondoCampo = Color(0xFFFAF8F6);
   static const _accentoBadge = Color(0xFFDFE6EF); 
   static const _testoBadge = Color(0xFF3A0913);   
   static const _textDark = Color(0xFF2D3748);

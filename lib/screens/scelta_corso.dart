@@ -27,7 +27,7 @@ class _CorsoStudiPageState extends State<CorsoStudiPage> {
   
   static const Color _primary = Color(0xFF7A2E3A);
   static const Color _fondoPagina = Color(0xFFF4F8F9);
-  static const Color _fondoCampo = Color(0xFFFAF6F0);
+  static const Color _fondoCampo = Color(0xFFFAF8F6);
   static const Color _testoScuro = Color(0xFF2D3748);
 
   bool _isLoading = true;
@@ -85,10 +85,78 @@ class _CorsoStudiPageState extends State<CorsoStudiPage> {
   }
 
   /// Mostra un messaggio di errore rapido in basso allo schermo.
-  void _snack(String msg) {
+  static const Color _textMuted = Color(0xFF7A869F);
+
+  void _showError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: Colors.redAccent),
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+          ),
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFEBEE),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.error_outline_rounded,
+                  color: Color(0xFFEF4444),
+                  size: 30,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Attenzione',
+                style: TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  color: _testoScuro,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: _textMuted,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _primary,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    elevation: 0,
+                  ),
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text(
+                    'Capito',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -97,7 +165,7 @@ class _CorsoStudiPageState extends State<CorsoStudiPage> {
   void _avanti() {
     final corso = _corsoSelezionato;
     if (_selectedDipartimentoId == null || corso == null || _selectedAnno == null) {
-      _snack('Seleziona dipartimento, corso di studi e anno.');
+      _showError('Seleziona dipartimento, corso di studi e anno.');
       return;
     }
 

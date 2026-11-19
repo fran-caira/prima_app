@@ -15,7 +15,7 @@ class _AuthPageState extends State<AuthPage> {
   static const Color _primaryColor = Color(0xFF7A2E3A);
   static const Color _cyan = Color(0xFF1B2A41);
   static const Color _violet = Color(0xFF2E1B41);
-  static const Color _backgroundColor = Color(0xFFFAF6F0);
+  static const Color _backgroundColor = Color(0xFFFAF8F6);
   static const Color _textDark = Color(0xFF1F2A44);
   static const Color _textMuted = Color(0xFF7A869F);
 
@@ -36,6 +36,8 @@ class _AuthPageState extends State<AuthPage> {
   bool _obscurePassword = true;
 
   // Controllo mail universitaria che finisca con studenti.unical.it
+
+  
   bool _isUniversityEmail(String email) {
     return email.endsWith('@studenti.unical.it');
   }

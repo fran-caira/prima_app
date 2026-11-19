@@ -26,7 +26,7 @@ class _RegisterPageState extends State<RegisterPage> {
   static const Color _primary = Color(0xFF7A2E3A);
   static const Color _cyan = Color(0xFF1B2A41);
   static const Color _secondary = Color(0xFF2E1B41);
-  static const Color _fondoCampo = Color(0xFFFAF6F0); // Sfondo dei campi ancora più chiaro e luminoso
+  static const Color _fondoCampo = Color(0xFFFAF8F6); // Sfondo dei campi ancora più chiaro e luminoso
   static const Color _testoScuro = Color(0xFF2D3748);
 
   @override

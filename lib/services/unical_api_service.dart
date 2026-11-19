@@ -2,9 +2,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-// =============================================================================
 // MODELLO
-// =============================================================================
+
 class CorsoStudi {
   final String codice; // es. "0842"
   final String? cdsId; // in realtà è il RegDidId (es. 33147), usato dall'API insegnamenti
@@ -41,9 +40,8 @@ class CorsoStudi {
       );
 }
 
-// =============================================================================
 // SERVICE
-// =============================================================================
+
 class UnicalApiService {
   static const String _base = 'https://storage.portale.unical.it';
   static const String _cdsUrl = '$_base/api/ricerca/cds/?format=json';
@@ -55,9 +53,8 @@ class UnicalApiService {
   static List<CorsoStudi>? _memoryCache;
   static bool _incompleto = false; // true se qualche pagina non è stata scaricata
 
-  // ---------------------------------------------------------------------------
   // CORSI DI STUDIO (solo triennali e magistrali), con cache
-  // ---------------------------------------------------------------------------
+
   static Future<List<CorsoStudi>> fetchCorsi({bool forceRefresh = false}) async {
     if (!forceRefresh && _memoryCache != null) return _memoryCache!;
 
@@ -87,9 +84,7 @@ class UnicalApiService {
             _cacheKey, json.encode(corsi.map((c) => c.toJson()).toList()));
         await prefs.setInt(
             _cacheTimeKey, DateTime.now().millisecondsSinceEpoch);
-      } else {
-        print('⚠️ Download incompleto: non salvo in cache');
-      }
+      } 
       return corsi;
     }
 
@@ -170,9 +165,8 @@ class UnicalApiService {
     return null;
   }
 
-  // ---------------------------------------------------------------------------
   // INSEGNAMENTI di un corso di studi
-  // ---------------------------------------------------------------------------
+
   static Future<List<Map<String, dynamic>>> fetchInsegnamenti(
       CorsoStudi corso) async {
     if (corso.cdsId == null) {
@@ -368,9 +362,8 @@ class UnicalApiService {
     return null;
   }
 
-  // ---------------------------------------------------------------------------
   // DOWNLOAD paginato (prima pagina, poi le altre in parallelo)
-  // ---------------------------------------------------------------------------
+
   static Future<List<dynamic>> _downloadAll(String startUrl) async {
     _incompleto = false;
     final all = <dynamic>[];
